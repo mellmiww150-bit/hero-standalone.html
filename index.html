@@ -119,7 +119,6 @@
   /* Dashboard View */
   .view-section{display:none;}
   .view-section.active{display:block;}
-  
   .chart-container{background:rgba(0,0,0,.2);border-radius:16px;padding:20px;margin-top:16px;height:300px;position:relative;}
 
   /* Goal Box - หน้าแสดงเป้าหมาย */
@@ -162,18 +161,72 @@
   .empty{text-align:center;opacity:.45;padding:calc(28*var(--u));font-size:calc(13*var(--u));letter-spacing:.05em;display:flex;flex-direction:column;align-items:center;gap:calc(8*var(--u));}
   .empty .ico{width:calc(28*var(--u));height:calc(28*var(--u));}
 
-  .corner{position:absolute;right:calc(44*var(--u));bottom:calc(44*var(--u));display:flex;gap:calc(18*var(--u));align-items:center;font-size:calc(12.5*var(--u));font-weight:500;letter-spacing:.16em;text-transform:uppercase;opacity:.85;}
-  .corner i{display:block;width:1px;height:calc(26*var(--u));background:rgba(245,239,226,.45);}
-  .sound{background:none;border:none;cursor:pointer;color:var(--cream);width:calc(28*var(--u));height:calc(28*var(--u));padding:0;opacity:.8;transition:opacity .2s;display:flex;align-items:center;justify-content:center;}
-  .sound:hover{opacity:1;} .sound svg{width:100%;height:100%;fill:none;stroke:var(--cream);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;}
-  .sound svg path:first-child{fill:var(--cream);stroke:none;} .sound .x{display:none;}
-  .sound[aria-pressed="true"] .w{display:none;} .sound[aria-pressed="true"] .x{display:inline;}
+  /* ==========================================
+     MUSIC PLAYER (CD) STYLES
+     ========================================== */
+  .music-player-wrap{position:fixed;bottom:calc(40*var(--u));right:calc(44*var(--u));z-index:100;display:flex;flex-direction:column;align-items:center;pointer-events:auto;}
+  
+  /* แผ่น CD ที่พับเก็บได้ */
+  .cd-tray{
+    width:calc(140*var(--u));height:calc(140*var(--u));
+    margin-bottom:16px;position:relative;cursor:pointer;
+    transition:all 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+    transform: translateY(calc(100% + 20px)) scale(0.8) rotate(-45deg); /* สถานะพับเก็บ */
+    opacity:0;pointer-events:none;
+  }
+  .cd-tray.open{
+    transform: translateY(0) scale(1) rotate(0deg); /* สถานะกางออก */
+    opacity:1;pointer-events:auto;
+  }
+  
+  /* ตัวแผ่น CD */
+  .cd-disc{
+    width:100%;height:100%;border-radius:50%;
+    background:conic-gradient(from 0deg, #1a1424, #2d1f45, #4a2e6e, #2d1f45, #1a1424, #4a2e6e, #1a1424);
+    box-shadow:0 10px 30px rgba(0,0,0,.8), inset 0 0 20px rgba(156,123,224,.3);
+    position:relative;display:flex;align-items:center;justify-content:center;
+    animation:spin 8s linear infinite;animation-play-state:paused;
+    border:1px solid rgba(255,255,255,.1);
+  }
+  .cd-tray.playing .cd-disc { animation-play-state:running; }
+  
+  /* รูตรงกลาง + โลโก้ */
+  .cd-center{
+    width:calc(45*var(--u));height:calc(45*var(--u));border-radius:50%;
+    background:#151510;border:2px solid rgba(245,239,226,.2);
+    display:flex;align-items:center;justify-content:center;
+    box-shadow:inset 0 2px 10px rgba(0,0,0,.9);
+    position:relative;z-index:2;
+  }
+  .cd-center span{
+    font-family:'Antonio',sans-serif;font-size:calc(14*var(--u));font-weight:700;
+    color:var(--lilac);letter-spacing:-0.5px;
+    text-shadow:0 0 10px rgba(156,123,224,.8);
+  }
+  
+  /* เอฟเฟกต์แสงวิ่งบนแผ่น */
+  .cd-shine{
+    position:absolute;inset:0;border-radius:50%;
+    background:linear-gradient(135deg, rgba(255,255,255,0.15) 0%, transparent 40%, transparent 60%, rgba(255,255,255,0.05) 100%);
+    pointer-events:none;
+  }
 
-  #ytHolder{position:fixed;bottom:0;right:0;width:1px;height:1px;overflow:hidden;opacity:0;pointer-events:none;z-index:-1;}
-  .loader{position:fixed;inset:0;z-index:3;background:#000;display:flex;align-items:center;justify-content:center;transition:opacity 1s ease;}
-  .loader.gone{opacity:0;pointer-events:none;}
-  .loader span{width:calc(9*var(--u));height:calc(9*var(--u));min-width:6px;min-height:6px;border-radius:50%;background:var(--cream);animation:pulse 1.2s ease-in-out infinite;}
-  @keyframes pulse{0%,100%{transform:scale(.4);opacity:.4;}50%{transform:scale(1);opacity:1;}}
+  /* ปุ่มกดเปิด-ปิด */
+  .toggle-cd-btn{
+    width:calc(50*var(--u));height:calc(50*var(--u));border-radius:50%;
+    background:rgba(24,18,36,.8);border:1.5px solid rgba(156,123,224,.5);
+    color:var(--cream);display:flex;align-items:center;justify-content:center;
+    cursor:pointer;box-shadow:0 4px 20px rgba(0,0,0,.5), 0 0 20px rgba(156,123,224,.2);
+    transition:all .3s ease;backdrop-filter:blur(10px);
+  }
+  .toggle-cd-btn:hover{background:rgba(156,123,224,.2);transform:scale(1.05);}
+  .toggle-cd-btn svg{width:calc(22*var(--u));height:calc(22*var(--u));fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;}
+  .toggle-cd-btn .icon-close{display:none;}
+  .toggle-cd-btn.active .icon-music{display:none;}
+  .toggle-cd-btn.active .icon-close{display:block;}
+
+  @keyframes spin { 100% { transform:rotate(360deg); } }
+
   .lightbox{position:fixed;inset:0;z-index:10;background:rgba(0,0,0,.92);display:none;align-items:center;justify-content:center;cursor:zoom-out;padding:20px;}
   .lightbox.show{display:flex;} .lightbox img{max-width:90vw;max-height:90vh;border-radius:12px;box-shadow:0 0 60px rgba(156,123,224,.4);}
 
@@ -186,12 +239,12 @@
     .cards{grid-template-columns:1fr;gap:10px;margin-bottom:16px;} .card{padding:16px 18px;} .card .value{font-size:32px;}
     .panel{padding:18px;margin-bottom:14px;border-radius:16px;} .panel h2{font-size:19px;margin-bottom:12px;}
     #desc,#amount,#type,#category,#account{flex:1 1 100%;min-width:0;} button.submit{flex:1 1 100%;justify-content:center;}
-    .tx-list{max-height:280px;} .corner{left:20px;right:20px;bottom:30px;justify-content:center;font-size:11px;gap:14px;}
-    .corner i{height:20px;} .sound{width:24px;height:24px;} .slip-preview{width:56px;height:56px;} .ocr-btn{font-size:11px;padding:8px 14px;}
+    .tx-list{max-height:280px;} .slip-preview{width:56px;height:56px;} .ocr-btn{font-size:11px;padding:8px 14px;}
     .auth-box{padding:30px 20px;}
     .goal-stats-grid{grid-template-columns:1fr;}
+    .music-player-wrap{bottom:20px;right:20px;}
   }
-  @media (prefers-reduced-motion:reduce){.loader span{animation:none;} .progress-bar,.card,.ui{transition:none;} .ocr-btn[disabled] .ico{animation:none;}}
+  @media (prefers-reduced-motion:reduce){.loader span{animation:none;} .progress-bar,.card,.ui{transition:none;} .ocr-btn[disabled] .ico{animation:none;} .cd-disc{animation:none!important;}}
 </style>
 </head>
 <body>
@@ -301,43 +354,20 @@
           <span>ยังไม่มีเป้าหมาย <br> ตั้งเป้าหมายเพื่อเริ่มเก็บเงินเลย!</span>
         </div>
         
-        <!-- ส่วนแสดงเป้าหมายที่มีอยู่ -->
         <div id="goalDisplay" style="display:none;">
-          <div class="goal-header">
-            <div class="goal-title" id="goalLabel">ชื่อเป้าหมาย</div>
-          </div>
-          
+          <div class="goal-header"><div class="goal-title" id="goalLabel">ชื่อเป้าหมาย</div></div>
           <div class="goal-stats-grid">
-            <div class="goal-stat-box">
-              <div class="lbl">เป้าหมายที่ตั้งไว้ (Target)</div>
-              <div class="val" id="goalTargetTxt">0 ฿</div>
-            </div>
-            <div class="goal-stat-box saved">
-              <div class="lbl">เก็บได้แล้ว (Saved)</div>
-              <div class="val" id="goalSavedTxt">0 ฿</div>
-            </div>
-            <div class="goal-stat-box remain">
-              <div class="lbl">ยังขาดอีก (Remaining)</div>
-              <div class="val" id="goalRemainTxt">0 ฿</div>
-            </div>
+            <div class="goal-stat-box"><div class="lbl">เป้าหมายที่ตั้งไว้ (Target)</div><div class="val" id="goalTargetTxt">0 ฿</div></div>
+            <div class="goal-stat-box saved"><div class="lbl">เก็บได้แล้ว (Saved)</div><div class="val" id="goalSavedTxt">0 ฿</div></div>
+            <div class="goal-stat-box remain"><div class="lbl">ยังขาดอีก (Remaining)</div><div class="val" id="goalRemainTxt">0 ฿</div></div>
           </div>
-
-          <div class="progress">
-            <div class="progress-bar" id="goalBar"></div>
-            <div class="progress-text" id="goalText">0%</div>
-          </div>
-          
+          <div class="progress"><div class="progress-bar" id="goalBar"></div><div class="progress-text" id="goalText">0%</div></div>
           <div style="display:flex; justify-content:space-between; margin-top:20px; flex-wrap:wrap; gap:12px;">
-            <button class="goal-btn" id="editGoalBtn" style="background:transparent; border:1px solid rgba(255,255,255,.2);">
-              <svg class="ico" viewBox="0 0 24 24"><path d="M12 20h9M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg> แก้ไขเป้าหมาย
-            </button>
-            <button class="submit" id="addFundBtn" style="padding:10px 24px;">
-              <svg class="ico" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg> ฝากเงินเข้าเป้าหมาย
-            </button>
+            <button class="goal-btn" id="editGoalBtn" style="background:transparent; border:1px solid rgba(255,255,255,.2);"><svg class="ico" viewBox="0 0 24 24"><path d="M12 20h9M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg> แก้ไขเป้าหมาย</button>
+            <button class="submit" id="addFundBtn" style="padding:10px 24px;"><svg class="ico" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg> ฝากเงินเข้าเป้าหมาย</button>
           </div>
         </div>
 
-        <!-- ฟอร์มสร้าง/แก้ไขเป้าหมาย -->
         <div id="goalFormBox" style="margin-top:30px; border-top:1px solid rgba(255,255,255,.1); padding-top:24px; display:none;">
           <h2 style="font-size:18px; margin-bottom:16px;">ตั้งค่าเป้าหมายใหม่</h2>
           <div class="goal-box">
@@ -353,7 +383,6 @@
     <div id="view-stats" class="view-section">
       <h1 class="headline">Statistics.</h1>
       <p class="cap">Where your money flows.</p>
-      
       <div class="panel" style="margin-top:20px;">
         <h2><svg class="ico" viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="M18 9l-5 5-3-3-5 5"/></svg> สถิติช่องทางที่ใช้โอนจ่ายบ่อยที่สุด</h2>
         <div class="chart-container">
@@ -361,15 +390,22 @@
         </div>
       </div>
     </div>
-
   </section>
 
-  <div class="corner">
-    <span>Scroll to wander</span><i></i>
-    <button class="sound" id="sound" aria-pressed="false" aria-label="Ambient sound">
-      <svg viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 18V6L7.5 9.5Z"/><path class="w" d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/><path class="x" d="m16 10 4 4m0-4-4 4"/></svg>
+  <!-- Music Player (CD Style) -->
+  <div class="music-player-wrap">
+    <div class="cd-tray" id="cdTray">
+      <div class="cd-disc">
+        <div class="cd-shine"></div>
+        <div class="cd-center"><span>PROJ3CTX</span></div>
+      </div>
+    </div>
+    <button class="toggle-cd-btn" id="toggleCdBtn" aria-label="Toggle Music">
+      <svg class="icon-music" viewBox="0 0 24 24"><path d="M9 18V5l12-2v13M9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0zm12-2a3 3 0 1 1-6 0 3 3 0 0 1 6 0z"/></svg>
+      <svg class="icon-close" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg>
     </button>
   </div>
+
 </div>
 
 <div class="loader" id="loader"><span></span></div>
@@ -433,6 +469,8 @@ document.getElementById('logoutBtn').addEventListener('click', async () => { awa
 supabaseClient.auth.onAuthStateChange((event, session) => {
   if (session) {
     currentUser = session.user; authModal.classList.add('hidden'); document.getElementById('ui').classList.add('on'); loadData();
+    // เล่นเพลงอัตโนมัติ (แบบ Muted) เมื่อล็อกอินสำเร็จ
+    if(ytPlayer && ytReady) { ytPlayer.mute(); ytPlayer.playVideo(); document.getElementById('cdTray').classList.add('playing'); }
   } else {
     currentUser = null; authModal.classList.remove('hidden'); document.getElementById('ui').classList.remove('on');
   }
@@ -455,7 +493,6 @@ document.querySelectorAll('.nav-link').forEach(link => {
    ============================================================ */
 async function loadData() {
   if (!currentUser) return;
-  
   const { data: txs, error: txError } = await supabaseClient.from('transactions').select('*').order('created_at', { ascending: false });
   if (!txError && txs) {
     state.transactions = txs.map(t => ({
@@ -463,14 +500,9 @@ async function loadData() {
       type: t.type, category: t.category, account: t.account || 'เงินสด', slip: t.slip, date: t.date
     }));
   }
-
   const { data: goals, error: goalError } = await supabaseClient.from('goals').select('*').eq('user_id', currentUser.id).maybeSingle();
-  if (!goalError && goals) {
-    state.goal = { name: goals.name, target: Number(goals.target_amount), saved: Number(goals.saved_amount) };
-  } else {
-    state.goal = null;
-  }
-  
+  if (!goalError && goals) { state.goal = { name: goals.name, target: Number(goals.target_amount), saved: Number(goals.saved_amount) }; } 
+  else { state.goal = null; }
   render();
 }
 
@@ -487,14 +519,12 @@ function render(){
   document.getElementById('totalExpense').textContent = fmt(expense);
   document.getElementById('balance').textContent = fmt(balance);
 
-  // Render Goal UI
   const gd = document.getElementById('goalDisplay');
   const ng = document.getElementById('noGoal');
   const formBox = document.getElementById('goalFormBox');
   
   if (state.goal){
     gd.style.display = 'block'; ng.style.display = 'none'; formBox.style.display = 'none';
-    
     const remain = Math.max(0, state.goal.target - state.goal.saved);
     const pct = Math.min(100, Math.max(0, (state.goal.saved / state.goal.target) * 100));
     
@@ -502,7 +532,6 @@ function render(){
     document.getElementById('goalTargetTxt').textContent = fmt(state.goal.target);
     document.getElementById('goalSavedTxt').textContent = fmt(state.goal.saved);
     document.getElementById('goalRemainTxt').textContent = fmt(remain);
-    
     document.getElementById('goalBar').style.width = pct + '%';
     document.getElementById('goalBar').classList.toggle('done', pct >= 100);
     document.getElementById('goalText').textContent = pct.toFixed(1) + '%';
@@ -510,7 +539,6 @@ function render(){
     gd.style.display = 'none'; ng.style.display = 'block'; formBox.style.display = 'block';
   }
 
-  // Render Transactions List
   const filter = document.getElementById('filterType').value;
   const list = document.getElementById('txList');
   const items = state.transactions.filter(t => filter === 'all' ? true : t.type === filter);
@@ -553,8 +581,7 @@ document.getElementById('txForm').addEventListener('submit', async e => {
     user_id: currentUser.id, desc_text: desc, amount, type, category, account,
     slip: currentSlipData, date: new Date().toLocaleString('th-TH',{dateStyle:'short',timeStyle:'short'})
   }]).select();
-  saveBtn.disabled = false;
-  saveBtn.innerHTML = '<svg class="ico" viewBox="0 0 24 24"><path d="M5 12l4 4L19 6"/></svg> บันทึก';
+  saveBtn.disabled = false; saveBtn.innerHTML = '<svg class="ico" viewBox="0 0 24 24"><path d="M5 12l4 4L19 6"/></svg> บันทึก';
 
   if (error) { alert('เกิดข้อผิดพลาด: ' + error.message); return; }
   e.target.reset(); resetSlip(); loadData();
@@ -575,11 +602,9 @@ document.getElementById('setGoalBtn').addEventListener('click', async () => {
   const name = document.getElementById('goalName').value.trim();
   const target = parseFloat(document.getElementById('goalAmount').value);
   if (!name || !(target > 0)) { alert('กรุณากรอกชื่อและจำนวนเป้าหมาย'); return; }
-
   const { error } = await supabaseClient.from('goals').upsert({
     user_id: currentUser.id, name, target_amount: target, saved_amount: state.goal ? state.goal.saved : 0
   }, { onConflict: 'user_id' });
-
   if (error) { alert('บันทึกเป้าหมายไม่สำเร็จ: ' + error.message); return; }
   loadData();
 });
@@ -588,14 +613,12 @@ document.getElementById('addFundBtn').addEventListener('click', async () => {
   if (!state.goal) return;
   const amount = parseFloat(prompt('ระบุจำนวนเงินที่ต้องการฝากเข้าเป้าหมาย (บาท):'));
   if (!amount || amount <= 0) return;
-
   const newSaved = state.goal.saved + amount;
   const { error } = await supabaseClient.from('goals').update({ saved_amount: newSaved }).eq('user_id', currentUser.id);
   if (error) { alert('อัปเดตไม่สำเร็จ: ' + error.message); return; }
   loadData();
 });
 
-// ฟังก์ชันสำหรับแก้ไขเป้าหมาย (เปิดฟอร์มเปล่า)
 document.getElementById('editGoalBtn').addEventListener('click', () => {
   document.getElementById('goalDisplay').style.display = 'none';
   document.getElementById('goalFormBox').style.display = 'block';
@@ -609,49 +632,16 @@ document.getElementById('editGoalBtn').addEventListener('click', () => {
 function renderChart() {
   const ctx = document.getElementById('accountChart').getContext('2d');
   if (myChart) myChart.destroy();
-
   const counts = {};
-  state.transactions.forEach(t => {
-    if (t.type === 'expense') {
-      counts[t.account] = (counts[t.account] || 0) + 1;
-    }
-  });
-
-  const labels = Object.keys(counts);
-  const dataValues = Object.values(counts);
-  
+  state.transactions.forEach(t => { if (t.type === 'expense') { counts[t.account] = (counts[t.account] || 0) + 1; } });
+  const labels = Object.keys(counts); const dataValues = Object.values(counts);
   if (labels.length === 0) {
-    document.querySelector('.chart-container').innerHTML = '<div class="empty" style="height:100%;justify-content:center;">ยังไม่มีข้อมูลรายจ่ายให้แสดงสถิติ</div>';
-    return;
+    document.querySelector('.chart-container').innerHTML = '<div class="empty" style="height:100%;justify-content:center;">ยังไม่มีข้อมูลรายจ่ายให้แสดงสถิติ</div>'; return;
   }
-
   myChart = new Chart(ctx, {
     type: 'doughnut',
-    data: {
-      labels: labels,
-      datasets: [{
-        data: dataValues,
-        backgroundColor: ['#9C7BE0','#FF7FB0','#F0A060','#7be0a8','#6E4FC8'],
-        borderWidth: 0,
-        hoverOffset: 10
-      }]
-    },
-    options: {
-      responsive: true,
-      maintainAspectRatio: false,
-      plugins: {
-        legend: { position: 'right', labels: { color: '#f5efe2', font: { family: 'Manrope', size: 13 } } },
-        tooltip: {
-          callbacks: {
-            label: function(context) {
-              let total = context.dataset.data.reduce((a, b) => a + b, 0);
-              let percentage = Math.round((context.raw / total) * 100) + '%';
-              return ` ${context.label}: ${context.raw} สลิป (${percentage})`;
-            }
-          }
-        }
-      }
-    }
+    data: { labels: labels, datasets: [{ data: dataValues, backgroundColor: ['#9C7BE0','#FF7FB0','#F0A060','#7be0a8','#6E4FC8'], borderWidth: 0, hoverOffset: 10 }] },
+    options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'right', labels: { color: '#f5efe2', font: { family: 'Manrope', size: 13 } } }, tooltip: { callbacks: { label: function(context) { let total = context.dataset.data.reduce((a, b) => a + b, 0); let percentage = Math.round((context.raw / total) * 100) + '%'; return ` ${context.label}: ${context.raw} สลิป (${percentage})`; } } } } }
   });
 }
 
@@ -698,15 +688,12 @@ slipClear.addEventListener('click', resetSlip);
 let ocrWorker = null;
 async function runOCR(){
   if (!currentSlipData) return;
-  ocrBtn.disabled = true;
-  ocrStatus.className = 'ocr-status show';
+  ocrBtn.disabled = true; ocrStatus.className = 'ocr-status show';
   ocrStatus.innerHTML = '<svg class="ico" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span>AI กำลังอ่านสลิป...</span>';
   try {
     if (!ocrWorker) ocrWorker = await Tesseract.createWorker(['tha', 'eng']);
     const { data } = await ocrWorker.recognize(currentSlipData);
-    const text = data.text || '';
-    const lowerText = text.toLowerCase();
-    
+    const text = data.text || ''; const lowerText = text.toLowerCase();
     const result = extractAmount(text);
     
     let detectedAccount = 'ธนาคาร';
@@ -737,8 +724,7 @@ document.getElementById('ocrBtn').addEventListener('click', runOCR);
 
 function extractAmount(text){
   if (!text) return null;
-  const clean = text.replace(/,(?=\d{3})/g, '');
-  const candidates = []; let m;
+  const clean = text.replace(/,(?=\d{3})/g, ''); const candidates = []; let m;
   const reBaht = /(\d{1,3}(?:\.\d{1,2})|\d+(?:\.\d{1,2})?)\s*(?:บาท|THB|฿)/gi;
   while ((m = reBaht.exec(clean)) !== null){ const v = parseFloat(m[1]); if(v>0&&v<1e9) candidates.push({v,score:3}); }
   const reLabel = /(?:จำนวนเงิน|ยอดเงิน|ยอดโอน|ยอดชำระ|ยอดรวม|รวมทั้งสิ้น|total|amount|paid)\s*[:：]?\s*(\d+(?:\.\d{1,2})?)/gi;
@@ -764,17 +750,49 @@ document.getElementById('quickAdd').addEventListener('click', () => {
 });
 document.getElementById('filterType').addEventListener('change', render);
 
-/* Audio */
+/* Audio & CD Tray */
 const YT_VIDEO_ID = 'NBWxhdCgNyE'; let ytPlayer = null, ytReady = false;
-(function loadYT(){ const tag = document.createElement('script'); tag.src = 'https://www.youtube.com/iframe_api'; const first = document.getElementsByTagName('script')[0]; first.parentNode.insertBefore(tag, first); })();
+(function loadYT(){ 
+  const tag = document.createElement('script'); tag.src = 'https://www.youtube.com/iframe_api'; 
+  const first = document.getElementsByTagName('script')[0]; first.parentNode.insertBefore(tag, first); 
+})();
 window.onYouTubeIframeAPIReady = function(){
-  ytPlayer = new YT.Player('ytPlayer', { height: '1', width: '1', videoId: YT_VIDEO_ID, playerVars: { autoplay: 1, mute: 1, loop: 1, playlist: YT_VIDEO_ID, controls: 0, disablekb: 1, fs: 0, modestbranding: 1, playsinline: 1 }, events: { onReady: function(e){ ytReady = true; e.target.setVolume(35); e.target.mute(); e.target.playVideo(); }, onStateChange: function(e){ if (e.data === YT.PlayerState.ENDED) e.target.playVideo(); } } });
+  ytPlayer = new YT.Player('ytPlayer', { 
+    height: '1', width: '1', videoId: YT_VIDEO_ID, 
+    playerVars: { autoplay: 1, mute: 1, loop: 1, playlist: YT_VIDEO_ID, controls: 0, disablekb: 1, fs: 0, modestbranding: 1, playsinline: 1 }, 
+    events: { 
+      onReady: function(e){ 
+        ytReady = true; 
+        e.target.setVolume(15); // ลดเสียงลงเหลือ 15%
+        e.target.mute(); 
+        // ถ้าล็อกอินอยู่แล้วให้เล่นเลย
+        if(currentUser) { e.target.playVideo(); document.getElementById('cdTray').classList.add('playing'); }
+      }, 
+      onStateChange: function(e){ if (e.data === YT.PlayerState.ENDED) e.target.playVideo(); } 
+    } 
+  });
 };
-document.getElementById('sound').addEventListener('click', function(){
-  const btn = this, wasOn = btn.getAttribute('aria-pressed') === 'true';
-  if (!ytReady){ setTimeout(() => btn.click(), 500); return; }
-  if (wasOn){ ytPlayer.mute(); btn.setAttribute('aria-pressed', 'false'); }
-  else { ytPlayer.unMute(); ytPlayer.setVolume(35); ytPlayer.playVideo(); btn.setAttribute('aria-pressed', 'true'); }
+
+// Toggle CD Tray
+document.getElementById('toggleCdBtn').addEventListener('click', function(){
+  const tray = document.getElementById('cdTray');
+  const isOpen = tray.classList.contains('open');
+  const btn = this;
+  
+  if (isOpen) {
+    tray.classList.remove('open');
+    btn.classList.remove('active');
+    ytPlayer.mute();
+  } else {
+    tray.classList.add('open');
+    btn.classList.add('active');
+    if (!ytReady) { setTimeout(() => btn.click(), 500); return; }
+    
+    ytPlayer.unMute();
+    ytPlayer.setVolume(15); // ยืนยันระดับเสียง
+    ytPlayer.playVideo();
+    tray.classList.add('playing');
+  }
 });
 
 /* BG FX (Petals & Canopy) */
