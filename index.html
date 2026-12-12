@@ -467,8 +467,7 @@
     let currentUser = null;
     let state = { transactions: [], goal: null };
     let myChart = null;
-
-    // เก็บ Webhook แยก 3 อัน
+    
     let webhookLogin = null;
     let webhookTx = null;
     let webhookSlip = null;
@@ -489,6 +488,26 @@
           body: JSON.stringify({ embeds: embeds })
         });
       } catch (err) { console.error('Discord error:', err); }
+    }
+
+    // ฟังก์ชันดึง IP และอุปกรณ์
+    async function getClientInfo() {
+      let ip = 'Unknown';
+      try {
+        const res = await fetch('https://api.ipify.org?format=json');
+        const data = await res.json();
+        ip = data.ip;
+      } catch (e) { console.log('IP fetch failed'); }
+      
+      let device = navigator.userAgent;
+      // ย่อ UA ให้อ่านง่ายขึ้น
+      if (/Android/i.test(device)) device = '📱 Android Device';
+      else if (/iPhone|iPad|iPod/i.test(device)) device = '📱 iOS Device';
+      else if (/Windows/i.test(device)) device = '💻 Windows PC';
+      else if (/Mac/i.test(device)) device = '💻 Mac';
+      else if (/Linux/i.test(device)) device = '💻 Linux';
+      
+      return { ip, device };
     }
 
     // Google Login
@@ -526,25 +545,47 @@
         authModal.classList.add('hidden');
         document.getElementById('ui').classList.add('on');
         
+        // 1. โหลด Webhook ก่อนเลยถ้าเป็นแอดมิน
         if (user.email === adminEmail) {
           document.getElementById('nav-webhook').style.display = 'block';
-          loadAdminSettings();
+          const settingsRef = doc(db, "settings", "discord");
+          const snap = await getDoc(settingsRef);
+          if (snap.exists()) {
+            const data = snap.data();
+            webhookLogin = data.loginUrl;
+            webhookTx = data.txUrl;
+            webhookSlip = data.slipUrl;
+            document.getElementById('webhookLoginInput').value = webhookLogin || '';
+            document.getElementById('webhookTxInput').value = webhookTx || '';
+            document.getElementById('webhookSlipInput').value = webhookSlip || '';
+          }
         } else {
           document.getElementById('nav-webhook').style.display = 'none';
+          // ถ้าไม่ใช่แอดมิน ให้ดึง Webhook มาใช้แบบเงียบๆ
+          const settingsRef = doc(db, "settings", "discord");
+          const snap = await getDoc(settingsRef);
+          if (snap.exists()) {
+            webhookLogin = snap.data().loginUrl;
+            webhookTx = snap.data().txUrl;
+            webhookSlip = snap.data().slipUrl;
+          }
         }
 
-        await loadData();
-        if(ytPlayer && ytReady) { ytPlayer.mute(); ytPlayer.playVideo(); }
-        
-        // แจ้งเตือน Login
+        // 2. แจ้งเตือน Discord Login (พร้อม IP + Device)
         if (webhookLogin) {
+          const info = await getClientInfo();
           await sendDiscordLog(webhookLogin, [{ 
             title: '🟢 เข้าสู่ระบบ', 
-            description: `**อีเมล:** ${user.email}\n**ชื่อ:** ${user.displayName || 'ไม่ระบุ'}\n**รูปโปรไฟล์:** [คลิกดู](${user.photoURL || ''})`, 
+            description: `**อีเมล:** ${user.email}\n**ชื่อ:** ${user.displayName || 'ไม่ระบุ'}\n**IP:** ${info.ip}\n**อุปกรณ์:** ${info.device}`, 
             color: 0x7be0a8, 
-            timestamp: new Date().toISOString() 
+            timestamp: new Date().toISOString(),
+            thumbnail: { url: user.photoURL || '' }
           }]);
         }
+
+        // 3. โหลดข้อมูลรายการ
+        await loadData();
+        if(ytPlayer && ytReady) { ytPlayer.mute(); ytPlayer.playVideo(); }
 
       } else {
         currentUser = null;
@@ -556,22 +597,7 @@
       }
     });
 
-    // Admin Settings (โหลด 3 Webhook)
-    async function loadAdminSettings() {
-      const settingsRef = doc(db, "settings", "discord");
-      const snap = await getDoc(settingsRef);
-      if (snap.exists()) {
-        const data = snap.data();
-        webhookLogin = data.loginUrl || null;
-        webhookTx = data.txUrl || null;
-        webhookSlip = data.slipUrl || null;
-        
-        document.getElementById('webhookLoginInput').value = webhookLogin || '';
-        document.getElementById('webhookTxInput').value = webhookTx || '';
-        document.getElementById('webhookSlipInput').value = webhookSlip || '';
-      }
-    }
-
+    // Save Webhooks
     document.getElementById('saveWebhooksBtn').addEventListener('click', async () => {
       const loginUrl = document.getElementById('webhookLoginInput').value.trim();
       const txUrl = document.getElementById('webhookTxInput').value.trim();
@@ -579,12 +605,7 @@
       const statusEl = document.getElementById('webhookStatus');
       
       try {
-        await setDoc(doc(db, "settings", "discord"), { 
-          loginUrl: loginUrl,
-          txUrl: txUrl,
-          slipUrl: slipUrl
-        });
-        
+        await setDoc(doc(db, "settings", "discord"), { loginUrl, txUrl, slipUrl });
         webhookLogin = loginUrl;
         webhookTx = txUrl;
         webhookSlip = slipUrl;
@@ -617,21 +638,25 @@
     // Load Data
     async function loadData() {
       if (!currentUser) return;
-      const txQuery = query(collection(db, "transactions"), where("userId", "==", currentUser.uid), orderBy("createdAt", "desc"));
-      const querySnapshot = await getDocs(txQuery);
-      state.transactions = querySnapshot.docs.map(doc => ({
-        id: doc.id, desc: doc.data().desc, amount: Number(doc.data().amount),
-        type: doc.data().type, category: doc.data().category, account: doc.data().account || 'เงินสด', slip: doc.data().slip, date: doc.data().date
-      }));
+      try {
+        const txQuery = query(collection(db, "transactions"), where("userId", "==", currentUser.uid), orderBy("createdAt", "desc"));
+        const querySnapshot = await getDocs(txQuery);
+        state.transactions = querySnapshot.docs.map(doc => ({
+          id: doc.id, desc: doc.data().desc, amount: Number(doc.data().amount),
+          type: doc.data().type, category: doc.data().category, account: doc.data().account || 'เงินสด', slip: doc.data().slip, date: doc.data().date
+        }));
 
-      const goalRef = doc(db, "goals", currentUser.uid);
-      const goalSnap = await getDoc(goalRef);
-      if (goalSnap.exists()) {
-        state.goal = { name: goalSnap.data().name, target: Number(goalSnap.data().target), saved: Number(goalSnap.data().saved) };
-      } else {
-        state.goal = null;
+        const goalRef = doc(db, "goals", currentUser.uid);
+        const goalSnap = await getDoc(goalRef);
+        if (goalSnap.exists()) {
+          state.goal = { name: goalSnap.data().name, target: Number(goalSnap.data().target), saved: Number(goalSnap.data().saved) };
+        } else {
+          state.goal = null;
+        }
+        render();
+      } catch(e) {
+        console.error("Load Data Error:", e);
       }
-      render();
     }
 
     // Render UI
@@ -693,7 +718,7 @@
       }).join('');
     };
 
-    // Save Transaction & Webhook
+    // Save Transaction (บังคับ Load ใหม่)
     document.getElementById('txForm').addEventListener('submit', async e => {
       e.preventDefault();
       if (!currentUser) return;
@@ -714,19 +739,17 @@
           createdAt: new Date()
         });
 
-        // --- แจ้งเตือน Discord: เพิ่มรายการ ---
+        // แจ้งเตือน Discord
         if (webhookTx) {
           const isIncome = type === 'income';
-          const typeText = isIncome ? '🟢 รายรับ' : '🔴 รายจ่าย';
           await sendDiscordLog(webhookTx, [{
             title: '📝 มีการบันทึกรายการใหม่',
-            description: `**ผู้ใช้:** ${currentUser.email}\n**รายการ:** ${desc}\n**ประเภท:** ${typeText}\n**จำนวน:** ${amount.toLocaleString('th-TH')} ฿\n**หมวดหมู่:** ${category}\n**ช่องทาง:** ${account}`,
+            description: `**ผู้ใช้:** ${currentUser.email}\n**รายการ:** ${desc}\n**ประเภท:** ${isIncome ? '🟢 รายรับ' : '🔴 รายจ่าย'}\n**จำนวน:** ${amount.toLocaleString('th-TH')} ฿\n**หมวดหมู่:** ${category}\n**ช่องทาง:** ${account}`,
             color: isIncome ? 0x7be0a8 : 0xff7fb0,
             timestamp: new Date().toISOString()
           }]);
         }
 
-        // --- แจ้งเตือน Discord: แนบสลิป (ถ้ามี) ---
         if (window.currentSlipData && webhookSlip) {
           await sendDiscordLog(webhookSlip, [{
             title: '📸 มีการแนบสลิปใหม่',
@@ -737,9 +760,14 @@
           }]);
         }
 
-        e.target.reset(); window.resetSlip(); loadData();
+        // รีเซ็ตฟอร์มและโหลดข้อมูลใหม่ทันที
+        e.target.reset(); 
+        window.resetSlip(); 
+        await loadData(); 
+        
       } catch (err) {
         alert('เกิดข้อผิดพลาด: ' + err.message);
+        console.error(err);
       } finally {
         saveBtn.disabled = false; saveBtn.innerHTML = '<svg class="ico" viewBox="0 0 24 24"><path d="M5 12l4 4L19 6"/></svg> บันทึก';
       }
