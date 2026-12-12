@@ -369,12 +369,10 @@
 <!-- Firebase SDK (Module) -->
 <script type="module">
   import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+  // ⚠️ นำเข้า sendEmailVerification เพิ่มเข้ามาด้วย
   import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, onAuthStateChanged, sendEmailVerification } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
   import { getFirestore, collection, addDoc, query, where, orderBy, getDocs, deleteDoc, doc, setDoc, getDoc, updateDoc } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
 
-  // ==========================================
-  // Firebase Config
-  // ==========================================
   const firebaseConfig = {
     apiKey: "AIzaSyD4jAy5BpTBHVbF3nYICSnQY6Q7Vx0u3Cs",
     authDomain: "proj3ctxgg.firebaseapp.com",
@@ -384,29 +382,23 @@
     appId: "1:366488518505:web:79e8489a33ebcff145c7f8"
   };
 
-  // Initialize Firebase
   const app = initializeApp(firebaseConfig);
   const auth = getAuth(app);
   const db = getFirestore(app);
 
-  // Expose to window for use in the main script
   window.firebaseAuth = auth;
   window.firebaseDb = db;
-  window.firebaseAuthFns = { createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, onAuthStateChanged };
+  window.firebaseAuthFns = { createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, onAuthStateChanged, sendEmailVerification };
   window.firebaseDbFns = { collection, addDoc, query, where, orderBy, getDocs, deleteDoc, doc, setDoc, getDoc, updateDoc };
 
-  // แจ้งเตือนว่า Firebase พร้อมใช้งาน
   window.dispatchEvent(new Event('firebaseReady'));
 </script>
 
 <script>
-  // ==========================================
-  // Main Logic (รอให้ Firebase โหลดเสร็จก่อน)
-  // ==========================================
   window.addEventListener('firebaseReady', () => {
     const auth = window.firebaseAuth;
     const db = window.firebaseDb;
-    const { createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, onAuthStateChanged } = window.firebaseAuthFns;
+    const { createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, onAuthStateChanged, sendEmailVerification } = window.firebaseAuthFns;
     const { collection, addDoc, query, where, orderBy, getDocs, deleteDoc, doc, setDoc, getDoc, updateDoc } = window.firebaseDbFns;
 
     let currentUser = null;
@@ -414,7 +406,6 @@
     let isRegisterMode = false;
     let myChart = null;
 
-    // UI Elements
     const authModal = document.getElementById('authModal');
     const authTitle = document.getElementById('authTitle');
     const authSub = document.getElementById('authSub');
@@ -442,32 +433,48 @@
       if (!email || password.length < 6) { authMsg.textContent = 'กรุณากรอกอีเมลและรหัสผ่าน (6 ตัวอักษรขึ้นไป)'; authMsg.className = 'auth-msg err'; return; }
       
       authSubmitBtn.disabled = true; const originalText = authSubmitBtn.textContent; authSubmitBtn.textContent = 'กำลังดำเนินการ...'; authMsg.textContent = ''; authMsg.className = 'auth-msg';
+      
       try {
-             if (isRegisterMode) {
-        const userCredential = await createUserWithEmailAndPassword(auth, email, password);
-        // สั่งให้ Firebase ส่งอีเมลยืนยันไปยังที่อยู่นี้
-        if (userCredential.user) {
-          await sendEmailVerification(userCredential.user);
-          authMsg.textContent = 'สมัครสำเร็จ! กรุณาเช็คอีเมลเพื่อยืนยันตัวตน (ถ้าไม่เจอให้ดูใน Junk/Spam)';
-          authMsg.className = 'auth-msg ok';
-        }
-      } else {
-          await signInWithEmailAndPassword(auth, email, password);
+        if (isRegisterMode) {
+          const userCredential = await createUserWithEmailAndPassword(auth, email, password);
+          // สั่งให้ Firebase ส่งอีเมลยืนยัน
+          if (userCredential.user) {
+            await sendEmailVerification(userCredential.user);
+            // เคลียร์ค่าและกลับไปหน้า Login
+            authEmail.value = ''; authPassword.value = '';
+            authMsg.textContent = 'สมัครสำเร็จ! กรุณาเช็คอีเมลเพื่อกดยืนยัน (ถ้าไม่เจอให้ดูใน Junk/Spam) แล้วค่อยกลับมาเข้าสู่ระบบ';
+            authMsg.className = 'auth-msg ok';
+            
+            setTimeout(() => {
+              if(isRegisterMode) authToggleBtn.click(); // สลับกลับไปหน้า Login
+            }, 4000);
+          }
+        } else {
+          const userCredential = await signInWithEmailAndPassword(auth, email, password);
+          
+          // 🛑 ตรวจสอบว่ายืนยันอีเมลหรือยัง
+          if (!userCredential.user.emailVerified) {
+            await signOut(auth); // บังคับให้ Logout
+            throw new Error('คุณยังไม่ได้ยืนยันอีเมล กรุณาคลิกลิงก์ในอีเมลก่อนเข้าสู่ระบบครับ');
+          }
         }
       } catch (error) {
         let errMsg = error.message;
         if (error.code === 'auth/email-already-in-use') errMsg = 'อีเมลนี้ถูกใช้งานแล้ว';
         if (error.code === 'auth/invalid-credential') errMsg = 'อีเมลหรือรหัสผ่านไม่ถูกต้อง';
+        if (error.code === 'auth/too-many-requests') errMsg = 'พยายามเข้าสู่ระบบบ่อยเกินไป กรุณารอสักครู่';
         authMsg.textContent = errMsg; authMsg.className = 'auth-msg err';
       } 
       finally { authSubmitBtn.disabled = false; authSubmitBtn.textContent = originalText; }
     });
+    
     authPassword.addEventListener('keypress', (e) => { if(e.key === 'Enter') authSubmitBtn.click(); });
 
     document.getElementById('logoutBtn').addEventListener('click', () => { signOut(auth); });
 
     onAuthStateChanged(auth, (user) => {
-      if (user) {
+      if (user && user.emailVerified) {
+        // อนุญาตให้เข้าใช้งานเฉพาะเมื่อยืนยันอีเมลแล้ว
         currentUser = user; authModal.classList.add('hidden'); document.getElementById('ui').classList.add('on'); loadData();
         if(ytPlayer && ytReady) { ytPlayer.mute(); ytPlayer.playVideo(); }
       } else {
@@ -490,8 +497,6 @@
     // Load Data from Firestore
     async function loadData() {
       if (!currentUser) return;
-      
-      // Load Transactions
       const txQuery = query(collection(db, "transactions"), where("userId", "==", currentUser.uid), orderBy("createdAt", "desc"));
       const querySnapshot = await getDocs(txQuery);
       state.transactions = querySnapshot.docs.map(doc => ({
@@ -499,7 +504,6 @@
         type: doc.data().type, category: doc.data().category, account: doc.data().account || 'เงินสด', slip: doc.data().slip, date: doc.data().date
       }));
 
-      // Load Goal
       const goalRef = doc(db, "goals", currentUser.uid);
       const goalSnap = await getDoc(goalRef);
       if (goalSnap.exists()) {
@@ -507,7 +511,6 @@
       } else {
         state.goal = null;
       }
-      
       render();
     }
 
@@ -779,7 +782,7 @@
 
 <script>
   /* ============================================================
-     Background FX & Music (ทำงานแยกอิสระ ไม่ต้องรอ Firebase)
+     Background FX & Music
      ============================================================ */
   const YT_VIDEO_ID = 'NBWxhdCgNyE'; let ytPlayer = null, ytReady = false;
   (function loadYT(){ 
@@ -795,7 +798,6 @@
           ytReady = true; 
           e.target.setVolume(15);
           e.target.mute(); 
-          // ถ้าล็อกอินอยู่แล้วให้เล่นเบื้องหลังเลย
           if(document.getElementById('ui').classList.contains('on')) { e.target.playVideo(); }
         }, 
         onStateChange: function(e){ if (e.data === YT.PlayerState.ENDED) e.target.playVideo(); } 
