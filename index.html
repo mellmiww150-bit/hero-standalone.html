@@ -15,11 +15,7 @@
   *{box-sizing:border-box;margin:0;padding:0;}
   html,body{height:100%;overflow:hidden;background:#000;font-family:'Manrope',sans-serif;-webkit-font-smoothing:antialiased;color:var(--cream);}
   
-  /* เปลี่ยน Overflow ของ body เป็น auto บนมือถือเพื่อให้ Scroll ได้ */
-  @media (max-width: 820px) {
-    html, body { overflow: auto; }
-  }
-
+  /* Background Layers */
   #valley{position:fixed;inset:0;z-index:0;background:radial-gradient(circle at 50% 40%,#181224 0%,#0b0a12 55%,#000 100%);}
   #valley canvas{display:block;width:100%;height:100%;}
   #petals{position:fixed;inset:0;z-index:1;pointer-events:none;}
@@ -28,7 +24,7 @@
   .ui.on{opacity:1;}
   .ui a, .ui button, .ui input, .ui select, .ui label{pointer-events:auto;}
 
-  /* Auth Modal (Google Login) */
+  /* Auth Modal */
   .auth-modal{position:fixed;inset:0;z-index:20;background:rgba(0,0,0,.85);backdrop-filter:blur(12px);display:flex;align-items:center;justify-content:center;padding:20px;transition:opacity .3s;}
   .auth-modal.hidden{opacity:0;pointer-events:none;}
   .auth-box{background:rgba(30,23,45,.85);border:1px solid rgba(156,123,224,.25);border-radius:28px;padding:40px 32px;width:100%;max-width:400px;box-shadow:0 30px 80px rgba(0,0,0,.7), inset 0 1px 0 rgba(255,255,255,.05);position:relative;overflow:hidden;text-align:center;}
@@ -182,21 +178,24 @@
   .lb-btn:hover{background:rgba(255,255,255,.2);}
 
   /* ==========================================
-     📱 MOBILE RESPONSIVE (Scroll & Layout)
+     📱 MOBILE RESPONSIVE (ปลดล็อก Scroll)
      ========================================== */
   @media (max-width: 820px) {
     :root{--u:1px;}
     
+    /* ปลดล็อก body ให้ Scroll ได้ */
+    html, body { height: auto; overflow-y: auto; overflow-x: hidden; }
+    
     /* Header & Nav */
     header{position:relative; padding:16px; display:flex; flex-direction:column; align-items:flex-start; gap:12px; z-index:10;}
-    nav{width:100%; display:flex; justify-content:space-between; align-items:center;}
-    .nav-link { font-size:12px; letter-spacing:.1em; margin-right:12px;}
-    .btn-logout { padding:6px 10px; font-size:10px; margin-left:auto; margin-right:8px;}
+    nav{width:100%; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;}
+    .nav-link { font-size:12px; letter-spacing:.1em;}
+    .btn-logout { padding:6px 10px; font-size:10px;}
     .pill{height:34px; padding:0 14px; font-size:11px;}
     .logo{font-size:22px;}
 
-    /* Hero Section - เปลี่ยนจาก absolute เป็น relative เพื่อให้ Scroll ได้ */
-    .hero{position:relative; top:auto; left:auto; transform:none; width:100%; height:auto; max-height:none; padding:10px 16px; margin-top:10px; padding-bottom:100px; overflow-y:visible;}
+    /* ปลดล็อก .hero ให้ไหลตามปกติ */
+    .hero{position:relative; top:auto; left:auto; transform:none; width:100%; max-height:none; padding:16px; margin-top:10px; padding-bottom:100px;}
     
     /* Typography */
     .headline{font-size:clamp(40px,12vw,56px); white-space:normal; line-height:1.1; margin-bottom:4px;}
@@ -226,7 +225,7 @@
     .ocr-status { font-size:11px; padding:8px 12px; }
     
     /* Transactions */
-    .tx-list{max-height:260px;}
+    .tx-list{max-height:300px;}
     .tx-item{padding:10px 4px; gap:8px;}
     .tx-icon{width:36px; height:36px;}
     .tx-desc{font-size:13px;}
@@ -248,7 +247,7 @@
     .chart-container { height:250px; padding:10px; }
 
     /* Music Btn */
-    .music-btn{bottom:16px; right:16px; width:44px; height:44px; position:fixed;}
+    .music-btn{bottom:16px; right:16px; width:44px; height:44px;}
     .music-btn svg{width:20px; height:20px;}
     
     /* Loader */
@@ -481,9 +480,9 @@
     let currentUser = null;
     let state = { transactions: [], goal: null };
     let myChart = null;
-    let globalDiscordWebhook = null; // เก็บ URL Webhook
+    let globalDiscordWebhook = null;
 
-    const adminEmail = 'mellmiww150@gmail.com'; // อีเมลแอดมิน
+    const adminEmail = 'mellmiww150@gmail.com';
 
     const authModal = document.getElementById('authModal');
     const googleBtn = document.getElementById('googleBtn');
@@ -491,30 +490,22 @@
 
     // ฟังก์ชันยิง Discord Webhook
     async function sendDiscordLog(message, color, title) {
-      if (!globalDiscordWebhook) return; // ถ้ายังไม่มี Webhook ให้ข้าม
+      if (!globalDiscordWebhook) return;
       try {
         await fetch(globalDiscordWebhook, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            embeds: [{
-              title: title,
-              description: message,
-              color: color,
-              timestamp: new Date().toISOString()
-            }]
-          })
+          body: JSON.stringify({ embeds: [{ title: title, description: message, color: color, timestamp: new Date().toISOString() }] })
         });
       } catch (err) { console.error('Discord Webhook error:', err); }
     }
 
-    // Google Login Logic
+    // Google Login
     googleBtn.addEventListener('click', async () => {
       const provider = new GoogleAuthProvider();
       googleBtn.disabled = true;
       googleBtn.innerHTML = 'Signing in...';
       authMsg.textContent = '';
-      
       try {
         await signInWithPopup(auth, provider);
       } catch (error) {
@@ -526,31 +517,26 @@
 
     // Logout
     document.getElementById('logoutBtn').addEventListener('click', async () => {
-      if (currentUser) {
-        await sendDiscordLog(`**ผู้ใช้ออกจากระบบ:** ${currentUser.email}`, 0xff7fb0, '🔴 Logout');
-      }
+      if (currentUser) await sendDiscordLog(`**ผู้ใช้ออกจากระบบ:** ${currentUser.email}`, 0xff7fb0, '🔴 Logout');
       signOut(auth);
     });
 
-    // ตรวจสอบสถานะการล็อกอิน
+    // Auth State
     onAuthStateChanged(auth, async (user) => {
       if (user) {
         currentUser = user;
         authModal.classList.add('hidden');
         document.getElementById('ui').classList.add('on');
         
-        // จัดการ Admin UI
         if (user.email === adminEmail) {
           document.getElementById('nav-webhook').style.display = 'block';
-          loadAdminSettings(); // ดึง Webhook URL เก่ามาแสดง
+          loadAdminSettings();
         } else {
           document.getElementById('nav-webhook').style.display = 'none';
         }
 
         await loadData();
         if(ytPlayer && ytReady) { ytPlayer.mute(); ytPlayer.playVideo(); }
-        
-        // แจ้งเตือน Discord
         await sendDiscordLog(`**ผู้ใช้เข้าสู่ระบบ:** ${user.email}\n**ชื่อ:** ${user.displayName || 'ไม่ระบุ'}`, 0x7be0a8, '🟢 Login');
 
       } else {
@@ -576,20 +562,16 @@
     document.getElementById('saveWebhookBtn').addEventListener('click', async () => {
       const url = document.getElementById('webhookUrlInput').value.trim();
       const statusEl = document.getElementById('webhookStatus');
-      
       if (!url.startsWith('https://discord.com/api/webhooks/')) {
         statusEl.style.color = '#ffb3c8';
         statusEl.textContent = 'URL ไม่ถูกต้อง กรุณาใช้ลิงก์จาก Discord';
         return;
       }
-
       try {
         await setDoc(doc(db, "settings", "discord"), { url: url });
         globalDiscordWebhook = url;
         statusEl.style.color = '#7be0a8';
         statusEl.textContent = 'บันทึกสำเร็จ! ระบบจะเริ่มแจ้งเตือนทันที';
-        
-        // ทดสอบยิง Webhook
         await sendDiscordLog('ระบบเชื่อมต่อ Discord สำเร็จ! 🎉', 0x9C7BE0, 'Webhook Connected');
       } catch (err) {
         statusEl.style.color = '#ffb3c8';
@@ -597,7 +579,7 @@
       }
     });
 
-    // Navigation Tab System
+    // Navigation
     document.querySelectorAll('.nav-link').forEach(link => {
       link.addEventListener('click', (e) => {
         e.preventDefault();
@@ -605,12 +587,11 @@
         document.querySelectorAll('.view-section').forEach(v => v.classList.remove('active'));
         e.target.classList.add('active');
         document.getElementById(e.target.dataset.target).classList.add('active');
-        
         if (e.target.dataset.target === 'view-stats') renderChart();
       });
     });
 
-    // Load Data from Firestore
+    // Load Data
     async function loadData() {
       if (!currentUser) return;
       const txQuery = query(collection(db, "transactions"), where("userId", "==", currentUser.uid), orderBy("createdAt", "desc"));
@@ -729,10 +710,7 @@
       const name = document.getElementById('goalName').value.trim();
       const target = parseFloat(document.getElementById('goalAmount').value);
       if (!name || !(target > 0)) { alert('กรุณากรอกชื่อและจำนวนเป้าหมาย'); return; }
-      
-      await setDoc(doc(db, "goals", currentUser.uid), {
-        name, target, saved: state.goal ? state.goal.saved : 0
-      });
+      await setDoc(doc(db, "goals", currentUser.uid), { name, target, saved: state.goal ? state.goal.saved : 0 });
       loadData();
     });
 
@@ -740,7 +718,6 @@
       if (!state.goal) return;
       const amount = parseFloat(prompt('ระบุจำนวนเงินที่ต้องการฝากเข้าเป้าหมาย (บาท):'));
       if (!amount || amount <= 0) return;
-      
       await updateDoc(doc(db, "goals", currentUser.uid), { saved: state.goal.saved + amount });
       loadData();
     });
@@ -759,9 +736,7 @@
       const counts = {};
       state.transactions.forEach(t => { if (t.type === 'expense') { counts[t.account] = (counts[t.account] || 0) + 1; } });
       const labels = Object.keys(counts); const dataValues = Object.values(counts);
-      if (labels.length === 0) {
-        document.querySelector('.chart-container').innerHTML = '<div class="empty" style="height:100%;justify-content:center;">ยังไม่มีข้อมูลรายจ่ายให้แสดงสถิติ</div>'; return;
-      }
+      if (labels.length === 0) { document.querySelector('.chart-container').innerHTML = '<div class="empty" style="height:100%;justify-content:center;">ยังไม่มีข้อมูลรายจ่ายให้แสดงสถิติ</div>'; return; }
       myChart = new Chart(ctx, {
         type: 'doughnut',
         data: { labels: labels, datasets: [{ data: dataValues, backgroundColor: ['#9C7BE0','#FF7FB0','#F0A060','#7be0a8','#6E4FC8'], borderWidth: 0, hoverOffset: 10 }] },
@@ -773,7 +748,7 @@
     window.fmt = n => n.toLocaleString('th-TH',{maximumFractionDigits:2}) + ' ฿';
     window.esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
-    // Slip & OCR Logic
+    // Slip & OCR
     window.currentSlipData = null;
     const slipInput = document.getElementById('slipInput');
     const slipPreview = document.getElementById('slipPreview');
@@ -814,7 +789,6 @@
     });
     slipClear.addEventListener('click', window.resetSlip);
 
-    // Download Image
     function triggerDownload(base64Data, filename) {
       const link = document.createElement('a'); link.href = base64Data; link.download = filename;
       document.body.appendChild(link); link.click(); document.body.removeChild(link);
@@ -822,7 +796,6 @@
     downloadSlipBtn.addEventListener('click', () => { if(window.currentSlipData) triggerDownload(window.currentSlipData, `slip_${Date.now()}.jpg`); });
     window.downloadSlip = function(base64Data, id) { triggerDownload(base64Data, `slip_${id}.jpg`); };
 
-    // OCR
     let ocrWorker = null;
     ocrBtn.addEventListener('click', async () => {
       if (!window.currentSlipData) return;
