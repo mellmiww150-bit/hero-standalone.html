@@ -17,7 +17,6 @@
 </script>
 
 <style>
-  /* CSS สไตล์เดิมทั้งหมด */
   :root{--cream:#f5efe2;--dark:#151510;--lilac:#9C7BE0;--violet:#6E4FC8;--rose:#D8466E;--pink:#FF7FB0;--peach:#F0A060;--u: min(calc(100vw/1600), calc(100vh/900));}
   *{box-sizing:border-box;margin:0;padding:0;}
   html,body{height:100%;overflow:hidden;background:#000;font-family:'Manrope',sans-serif;-webkit-font-smoothing:antialiased;color:var(--cream);}
@@ -123,16 +122,23 @@
   
   .chart-container{background:rgba(0,0,0,.2);border-radius:16px;padding:20px;margin-top:16px;height:300px;position:relative;}
 
-  /* Goal Box */
+  /* Goal Box - หน้าแสดงเป้าหมาย */
+  .goal-header{text-align:center;margin-bottom:24px;}
+  .goal-title{font-family:'Antonio',sans-serif;font-size:calc(42*var(--u));color:var(--lilac);margin-bottom:8px;}
+  .goal-stats-grid{display:grid;grid-template-columns:repeat(3, 1fr);gap:16px;margin-bottom:24px;}
+  .goal-stat-box{background:rgba(0,0,0,.3);border:1px solid rgba(245,239,226,.1);border-radius:16px;padding:16px;text-align:center;}
+  .goal-stat-box .lbl{font-size:12px;text-transform:uppercase;letter-spacing:1px;opacity:.6;margin-bottom:6px;}
+  .goal-stat-box .val{font-family:'Antonio',sans-serif;font-size:28px;}
+  .goal-stat-box.saved .val{color:#7be0a8;}
+  .goal-stat-box.remain .val{color:#FF7FB0;}
+
   .goal-box{display:flex;gap:calc(10*var(--u));flex-wrap:wrap;margin-bottom:calc(14*var(--u));} .goal-box input{flex:1;min-width:140px;}
   button.goal-btn{background:rgba(245,239,226,.1);color:var(--cream);border:1px solid rgba(245,239,226,.25);cursor:pointer;font-weight:600;font-size:calc(14*var(--u));padding:calc(12*var(--u)) calc(22*var(--u));border-radius:calc(12*var(--u));transition:.2s;font-family:inherit;display:inline-flex;align-items:center;gap:calc(8*var(--u));}
   button.goal-btn .ico{width:calc(15*var(--u));height:calc(15*var(--u));} button.goal-btn:hover{background:rgba(245,239,226,.2);}
-  .progress{position:relative;height:calc(30*var(--u));background:rgba(0,0,0,.4);border-radius:99px;overflow:hidden;border:1px solid rgba(245,239,226,.1);margin-top:calc(8*var(--u));}
+  .progress{position:relative;height:calc(36*var(--u));background:rgba(0,0,0,.4);border-radius:99px;overflow:hidden;border:1px solid rgba(245,239,226,.1);}
   .progress-bar{height:100%;width:0%;background:linear-gradient(90deg,var(--violet),var(--lilac),var(--pink));border-radius:99px;transition:width .7s cubic-bezier(.25,.8,.3,1);box-shadow:0 0 calc(20*var(--u)) rgba(156,123,224,.6);}
   .progress-bar.done{background:linear-gradient(90deg,#22c55e,#7be0a8);}
-  .progress-text{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:calc(12*var(--u));font-weight:600;letter-spacing:.05em;}
-  .goal-meta{display:flex;justify-content:space-between;align-items:center;font-size:calc(13*var(--u));opacity:.7;margin-top:calc(8*var(--u));}
-  .goal-meta .ico{width:calc(14*var(--u));height:calc(14*var(--u));vertical-align:-3px;margin-right:4px;}
+  .progress-text{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:calc(14*var(--u));font-weight:600;letter-spacing:.05em;}
 
   /* Transactions */
   .filter-row{display:flex;gap:calc(8*var(--u));margin-bottom:calc(12*var(--u));}
@@ -183,6 +189,7 @@
     .tx-list{max-height:280px;} .corner{left:20px;right:20px;bottom:30px;justify-content:center;font-size:11px;gap:14px;}
     .corner i{height:20px;} .sound{width:24px;height:24px;} .slip-preview{width:56px;height:56px;} .ocr-btn{font-size:11px;padding:8px 14px;}
     .auth-box{padding:30px 20px;}
+    .goal-stats-grid{grid-template-columns:1fr;}
   }
   @media (prefers-reduced-motion:reduce){.loader span{animation:none;} .progress-bar,.card,.ui{transition:none;} .ocr-btn[disabled] .ico{animation:none;}}
 </style>
@@ -289,25 +296,55 @@
       <p class="cap">Save for what matters.</p>
       
       <div class="panel" style="margin-top:20px;">
-        <h2><svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none"/></svg> เป้าหมายการออมของคุณ</h2>
+        <div id="noGoal" class="empty" style="padding:40px 0;">
+          <svg class="ico" viewBox="0 0 24 24" style="width:48px;height:48px;opacity:.5;margin-bottom:12px;"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none"/></svg>
+          <span>ยังไม่มีเป้าหมาย <br> ตั้งเป้าหมายเพื่อเริ่มเก็บเงินเลย!</span>
+        </div>
         
-        <div id="noGoal" class="empty">ยังไม่มีเป้าหมาย ตั้งเป้าหมายเพื่อเริ่มเก็บเงิน</div>
-        
+        <!-- ส่วนแสดงเป้าหมายที่มีอยู่ -->
         <div id="goalDisplay" style="display:none;">
-          <div style="font-size:24px;font-weight:600;margin-bottom:10px;" id="goalLabel"></div>
-          <div class="progress"><div class="progress-bar" id="goalBar"></div><div class="progress-text" id="goalText"></div></div>
-          <div class="goal-meta">
-            <span id="goalPercent"></span>
-            <button class="goal-btn" id="addFundBtn" style="padding:8px 16px;font-size:12px;background:var(--lilac);color:#000;border:none;">
+          <div class="goal-header">
+            <div class="goal-title" id="goalLabel">ชื่อเป้าหมาย</div>
+          </div>
+          
+          <div class="goal-stats-grid">
+            <div class="goal-stat-box">
+              <div class="lbl">เป้าหมายที่ตั้งไว้ (Target)</div>
+              <div class="val" id="goalTargetTxt">0 ฿</div>
+            </div>
+            <div class="goal-stat-box saved">
+              <div class="lbl">เก็บได้แล้ว (Saved)</div>
+              <div class="val" id="goalSavedTxt">0 ฿</div>
+            </div>
+            <div class="goal-stat-box remain">
+              <div class="lbl">ยังขาดอีก (Remaining)</div>
+              <div class="val" id="goalRemainTxt">0 ฿</div>
+            </div>
+          </div>
+
+          <div class="progress">
+            <div class="progress-bar" id="goalBar"></div>
+            <div class="progress-text" id="goalText">0%</div>
+          </div>
+          
+          <div style="display:flex; justify-content:space-between; margin-top:20px; flex-wrap:wrap; gap:12px;">
+            <button class="goal-btn" id="editGoalBtn" style="background:transparent; border:1px solid rgba(255,255,255,.2);">
+              <svg class="ico" viewBox="0 0 24 24"><path d="M12 20h9M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg> แก้ไขเป้าหมาย
+            </button>
+            <button class="submit" id="addFundBtn" style="padding:10px 24px;">
               <svg class="ico" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg> ฝากเงินเข้าเป้าหมาย
             </button>
           </div>
         </div>
 
-        <div class="goal-box" style="margin-top:24px; border-top:1px solid rgba(255,255,255,.1); padding-top:20px;">
-          <input type="text" id="goalName" placeholder="ตั้งเป้าหมายใหม่... (เช่น ซื้อโน้ตบุ๊ก)">
-          <input type="number" id="goalAmount" placeholder="เป้า (บาท)" min="1" step="1">
-          <button class="goal-btn" id="setGoalBtn"><svg class="ico" viewBox="0 0 24 24"><path d="M5 12l4 4L19 6"/></svg> ตั้งเป้า</button>
+        <!-- ฟอร์มสร้าง/แก้ไขเป้าหมาย -->
+        <div id="goalFormBox" style="margin-top:30px; border-top:1px solid rgba(255,255,255,.1); padding-top:24px; display:none;">
+          <h2 style="font-size:18px; margin-bottom:16px;">ตั้งค่าเป้าหมายใหม่</h2>
+          <div class="goal-box">
+            <input type="text" id="goalName" placeholder="ชื่อเป้าหมาย เช่น ซื้อโน้ตบุ๊ก, เที่ยวญี่ปุ่น">
+            <input type="number" id="goalAmount" placeholder="เป้าหมายเงิน (บาท)" min="1" step="1">
+            <button class="goal-btn" id="setGoalBtn" style="background:var(--lilac); color:#000; border:none;"><svg class="ico" viewBox="0 0 24 24"><path d="M5 12l4 4L19 6"/></svg> บันทึก</button>
+          </div>
         </div>
       </div>
     </div>
@@ -346,7 +383,7 @@ const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_
 let currentUser = null;
 let state = { transactions: [], goal: null };
 let isRegisterMode = false;
-let myChart = null; // เก็บ Instance ของ Chart.js
+let myChart = null;
 
 const authModal = document.getElementById('authModal');
 const authTitle = document.getElementById('authTitle');
@@ -409,7 +446,7 @@ document.querySelectorAll('.nav-link').forEach(link => {
     document.querySelectorAll('.view-section').forEach(v => v.classList.remove('active'));
     e.target.classList.add('active');
     document.getElementById(e.target.dataset.target).classList.add('active');
-    if (e.target.dataset.target === 'view-stats') renderChart(); // อัปเดตกราฟเมื่อเปิดแท็บสถิติ
+    if (e.target.dataset.target === 'view-stats') renderChart();
   });
 });
 
@@ -419,7 +456,6 @@ document.querySelectorAll('.nav-link').forEach(link => {
 async function loadData() {
   if (!currentUser) return;
   
-  // Load Transactions
   const { data: txs, error: txError } = await supabaseClient.from('transactions').select('*').order('created_at', { ascending: false });
   if (!txError && txs) {
     state.transactions = txs.map(t => ({
@@ -428,8 +464,7 @@ async function loadData() {
     }));
   }
 
-  // Load Goal
-  const { data: goals, error: goalError } = await supabaseClient.from('goals').select('*').eq('user_id', currentUser.id).single();
+  const { data: goals, error: goalError } = await supabaseClient.from('goals').select('*').eq('user_id', currentUser.id).maybeSingle();
   if (!goalError && goals) {
     state.goal = { name: goals.name, target: Number(goals.target_amount), saved: Number(goals.saved_amount) };
   } else {
@@ -455,16 +490,24 @@ function render(){
   // Render Goal UI
   const gd = document.getElementById('goalDisplay');
   const ng = document.getElementById('noGoal');
+  const formBox = document.getElementById('goalFormBox');
+  
   if (state.goal){
-    gd.style.display = 'block'; ng.style.display = 'none';
+    gd.style.display = 'block'; ng.style.display = 'none'; formBox.style.display = 'none';
+    
+    const remain = Math.max(0, state.goal.target - state.goal.saved);
     const pct = Math.min(100, Math.max(0, (state.goal.saved / state.goal.target) * 100));
-    document.getElementById('goalLabel').innerHTML = esc(state.goal.name);
-    document.getElementById('goalPercent').textContent = `ความคืบหน้า: ${pct.toFixed(1)}%`;
+    
+    document.getElementById('goalLabel').textContent = state.goal.name;
+    document.getElementById('goalTargetTxt').textContent = fmt(state.goal.target);
+    document.getElementById('goalSavedTxt').textContent = fmt(state.goal.saved);
+    document.getElementById('goalRemainTxt').textContent = fmt(remain);
+    
     document.getElementById('goalBar').style.width = pct + '%';
     document.getElementById('goalBar').classList.toggle('done', pct >= 100);
-    document.getElementById('goalText').textContent = `${fmt(state.goal.saved)} / ${fmt(state.goal.target)}`;
+    document.getElementById('goalText').textContent = pct.toFixed(1) + '%';
   } else {
-    gd.style.display = 'none'; ng.style.display = 'block';
+    gd.style.display = 'none'; ng.style.display = 'block'; formBox.style.display = 'block';
   }
 
   // Render Transactions List
@@ -552,17 +595,24 @@ document.getElementById('addFundBtn').addEventListener('click', async () => {
   loadData();
 });
 
+// ฟังก์ชันสำหรับแก้ไขเป้าหมาย (เปิดฟอร์มเปล่า)
+document.getElementById('editGoalBtn').addEventListener('click', () => {
+  document.getElementById('goalDisplay').style.display = 'none';
+  document.getElementById('goalFormBox').style.display = 'block';
+  document.getElementById('goalName').value = state.goal.name;
+  document.getElementById('goalAmount').value = state.goal.target;
+});
+
 /* ============================================================
    6. DASHBOARD STATISTICS (Chart.js)
    ============================================================ */
 function renderChart() {
   const ctx = document.getElementById('accountChart').getContext('2d');
-  if (myChart) myChart.destroy(); // ลบกราฟเก่าทิ้งก่อนวาดใหม่
+  if (myChart) myChart.destroy();
 
-  // นับจำนวนสลิปแยกตาม account
   const counts = {};
   state.transactions.forEach(t => {
-    if (t.type === 'expense') { // ดูเฉพาะรายจ่าย
+    if (t.type === 'expense') {
       counts[t.account] = (counts[t.account] || 0) + 1;
     }
   });
@@ -657,11 +707,9 @@ async function runOCR(){
     const text = data.text || '';
     const lowerText = text.toLowerCase();
     
-    // 1. หาจำนวนเงิน
     const result = extractAmount(text);
     
-    // 2. เดาธนาคาร
-    let detectedAccount = 'ธนาคาร'; // ค่าเริ่มต้น
+    let detectedAccount = 'ธนาคาร';
     if (lowerText.includes('truemoney') || lowerText.includes('ทรูมันนี่') || lowerText.includes('wallet')) detectedAccount = 'TrueMoney';
     else if (lowerText.includes('promptpay') || lowerText.includes('พร้อมเพย์')) detectedAccount = 'พร้อมเพย์';
     else if (lowerText.includes('kbank') || lowerText.includes('กสิกร')) detectedAccount = 'ธนาคาร';
