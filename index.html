@@ -12,14 +12,13 @@
 
 <script>
   // ==========================================
-  // ⚠️ แก้ไข 2 บรรทัดนี้เพื่อเชื่อมต่อฐานข้อมูล
+  // ⚠️ ตั้งค่าฐานข้อมูล (ผมอัปเดตให้แล้ว)
   // ==========================================
-  const SUPABASE_URL = 'https://hero-standalone-html.onrender.com/#';
+  const SUPABASE_URL = 'https://cdfmvxgnvsgwfksgdlzz.supabase.co';
   const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImNkZm12eGdudnNnd2Zrc2dkbHp6Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTcwMDYxNDMsImV4cCI6MjExMjU4MjE0M30.PdYhA8AmGjNfDFhJAdBynafJOmSrum2rfS5gpRDAlKE';
 </script>
 
 <style>
-  /* CSS สไตล์เดิม */
   :root{--cream:#f5efe2;--dark:#151510;--lilac:#9C7BE0;--violet:#6E4FC8;--rose:#D8466E;--pink:#FF7FB0;--peach:#F0A060;--u: min(calc(100vw/1600), calc(100vh/900));}
   *{box-sizing:border-box;margin:0;padding:0;}
   html,body{height:100%;overflow:hidden;background:#000;font-family:'Manrope',sans-serif;-webkit-font-smoothing:antialiased;color:var(--cream);}
@@ -231,4 +230,619 @@
           <label class="file-btn" for="slipInput"><svg class="ico" viewBox="0 0 24 24"><path d="M21 12.5 12.5 21a5 5 0 0 1-7-7l8.5-8.5a3.5 3.5 0 1 1 5 5L10.5 19a2 2 0 0 1-2.8-2.8l8-8"/></svg> แนบสลิป</label>
           <input type="file" id="slipInput" accept="image/*">
           <div class="slip-preview" id="slipPreview"><img id="slipImg" alt=""><button type="button" id="slipClear"><svg class="ico" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
-          <button type="button" class="ocr-btn" id="ocrBtn"><svg class="ico" viewBox="0 0 
+          <button type="button" class="ocr-btn" id="ocrBtn"><svg class="ico" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg> สแกนสลิปอัตโนมัติ</button>
+          <span class="slip-hint" id="slipHint">ยังไม่ได้แนบรูป</span>
+        </div>
+        <div class="ocr-status" id="ocrStatus"></div>
+      </form>
+    </div>
+
+    <div class="panel">
+      <h2><svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none"/></svg> Savings goal · เป้าหมายการออม</h2>
+      <div class="goal-box">
+        <input type="text" id="goalName" placeholder="ชื่อเป้าหมาย เช่น ซื้อโน้ตบุ๊ก">
+        <input type="number" id="goalAmount" placeholder="เป้า (บาท)" min="1" step="1">
+        <button class="goal-btn" id="setGoalBtn"><svg class="ico" viewBox="0 0 24 24"><path d="M5 12l4 4L19 6"/></svg> ตั้งเป้า</button>
+      </div>
+      <div id="goalDisplay" style="display:none;">
+        <div class="goal-meta"><span id="goalLabel"></span><span id="goalPercent"></span></div>
+        <div class="progress"><div class="progress-bar" id="goalBar"></div><div class="progress-text" id="goalText"></div></div>
+      </div>
+      <div id="noGoal" class="empty">ยังไม่มีเป้าหมาย ตั้งเป้าหมายเพื่อเริ่มเก็บเงิน</div>
+    </div>
+
+    <div class="panel">
+      <h2><svg class="ico" viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg> All entries · รายการทั้งหมด</h2>
+      <div class="filter-row"><select id="filterType"><option value="all">ทั้งหมด</option><option value="income">เฉพาะรายรับ</option><option value="expense">เฉพาะรายจ่าย</option></select></div>
+      <ul class="tx-list" id="txList"></ul>
+    </div>
+  </section>
+
+  <div class="corner">
+    <span>Scroll to wander</span><i></i>
+    <button class="sound" id="sound" aria-pressed="false" aria-label="Ambient sound">
+      <svg viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 18V6L7.5 9.5Z"/><path class="w" d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/><path class="x" d="m16 10 4 4m0-4-4 4"/></svg>
+    </button>
+  </div>
+</div>
+
+<div class="loader" id="loader"><span></span></div>
+<div class="lightbox" id="lightbox"><img id="lightboxImg" alt=""></div>
+
+<script>
+/* ============================================================
+   1. SUPABASE SETUP & AUTHENTICATION
+   ============================================================ */
+const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+let currentUser = null;
+let state = { transactions: [], goal: null };
+let isRegisterMode = false;
+
+// Auth UI Elements
+const authModal = document.getElementById('authModal');
+const authTitle = document.getElementById('authTitle');
+const authEmail = document.getElementById('authEmail');
+const authPassword = document.getElementById('authPassword');
+const authSubmitBtn = document.getElementById('authSubmitBtn');
+const authMsg = document.getElementById('authMsg');
+const authToggleBtn = document.getElementById('authToggleBtn');
+const authToggleText = document.getElementById('authToggleText');
+
+// Toggle Login/Register
+authToggleBtn.addEventListener('click', () => {
+  isRegisterMode = !isRegisterMode;
+  authTitle.textContent = isRegisterMode ? 'Sign up' : 'Log in';
+  authSubmitBtn.textContent = isRegisterMode ? 'สมัครสมาชิก' : 'เข้าสู่ระบบ';
+  authToggleText.textContent = isRegisterMode ? 'มีบัญชีอยู่แล้ว?' : 'ยังไม่มีบัญชี?';
+  authToggleBtn.textContent = isRegisterMode ? 'เข้าสู่ระบบ' : 'สมัครสมาชิก';
+  authMsg.textContent = '';
+});
+
+// Handle Login / Register
+authSubmitBtn.addEventListener('click', async () => {
+  const email = authEmail.value.trim();
+  const password = authPassword.value;
+  if(!email || password.length < 6) { authMsg.textContent = 'กรุณากรอกอีเมลและรหัสผ่าน (6 ตัวอักษรขึ้นไป)'; return; }
+  
+  authSubmitBtn.disabled = true;
+  authSubmitBtn.textContent = 'กำลังดำเนินการ...';
+  authMsg.textContent = '';
+
+  try {
+    if (isRegisterMode) {
+      const { data, error } = await supabase.auth.signUp({ email, password });
+      if (error) throw error;
+      authMsg.style.color = '#7be0a8';
+      authMsg.textContent = 'สมัครสำเร็จ! กรุณาเช็คอีเมลเพื่อยืนยัน หรือเข้าสู่ระบบได้เลย';
+      if(!data.session) isRegisterMode = false;
+    } else {
+      const { data, error } = await supabase.auth.signInWithPassword({ email, password });
+      if (error) throw error;
+      // onAuthStateChange จะจัดการโหลดข้อมูลให้เอง
+    }
+  } catch (error) {
+    authMsg.textContent = error.message;
+  } finally {
+    authSubmitBtn.disabled = false;
+    authSubmitBtn.textContent = isRegisterMode ? 'สมัครสมาชิก' : 'เข้าสู่ระบบ';
+  }
+});
+
+// Handle Logout
+document.getElementById('logoutBtn').addEventListener('click', async () => {
+  await supabase.auth.signOut();
+  window.location.reload();
+});
+
+// Check Session on Load
+supabase.auth.onAuthStateChange((event, session) => {
+  if (session) {
+    currentUser = session.user;
+    authModal.classList.add('hidden');
+    document.getElementById('ui').classList.add('on');
+    loadData();
+  } else {
+    currentUser = null;
+    authModal.classList.remove('hidden');
+    document.getElementById('ui').classList.remove('on');
+  }
+});
+
+// Load Data from Supabase
+async function loadData() {
+  if (!currentUser) return;
+  
+  const { data, error } = await supabase
+    .from('transactions')
+    .select('*')
+    .order('created_at', { ascending: false });
+
+  if (error) { console.error('Error loading data:', error); return; }
+  
+  state.transactions = data.map(t => ({
+    id: t.id,
+    desc: t.desc_text,
+    amount: Number(t.amount),
+    type: t.type,
+    category: t.category,
+    slip: t.slip,
+    date: t.date
+  }));
+  
+  try {
+    const goalStr = localStorage.getItem('goal_' + currentUser.id);
+    state.goal = goalStr ? JSON.parse(goalStr) : null;
+  } catch(e){ state.goal = null; }
+  
+  render();
+}
+
+/* ============================================================
+   2. SAVE TRANSACTION TO SUPABASE
+   ============================================================ */
+document.getElementById('txForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  if (!currentUser) return;
+
+  const saveBtn = document.getElementById('saveBtn');
+  const desc = document.getElementById('desc').value.trim();
+  const amount = parseFloat(document.getElementById('amount').value);
+  const type = document.getElementById('type').value;
+  const category = document.getElementById('category').value;
+  if (!desc || !(amount > 0)) return;
+
+  saveBtn.disabled = true;
+  saveBtn.textContent = 'กำลังบันทึก...';
+
+  const newTx = {
+    user_id: currentUser.id,
+    desc_text: desc,
+    amount: amount,
+    type: type,
+    category: category,
+    slip: currentSlipData,
+    date: new Date().toLocaleString('th-TH',{dateStyle:'short',timeStyle:'short'})
+  };
+
+  const { data, error } = await supabase.from('transactions').insert([newTx]).select();
+
+  saveBtn.disabled = false;
+  saveBtn.innerHTML = '<svg class="ico" viewBox="0 0 24 24"><path d="M5 12l4 4L19 6"/></svg> บันทึก';
+
+  if (error) {
+    alert('เกิดข้อผิดพลาด: ' + error.message);
+    return;
+  }
+
+  e.target.reset();
+  resetSlip();
+  loadData(); // โหลดข้อมูลใหม่
+});
+
+// Delete Transaction
+async function deleteTx(id){
+  if (!confirm('ลบรายการนี้?')) return;
+  
+  const { error } = await supabase.from('transactions').delete().eq('id', id);
+  if (error) { alert('ลบไม่สำเร็จ: ' + error.message); return; }
+  
+  state.transactions = state.transactions.filter(t => t.id !== id);
+  render();
+}
+window.deleteTx = deleteTx;
+
+/* ============================================================
+   3. GOAL (Saved locally per user)
+   ============================================================ */
+document.getElementById('setGoalBtn').addEventListener('click', () => {
+  const name = document.getElementById('goalName').value.trim() || 'เป้าหมายของฉัน';
+  const amount = parseFloat(document.getElementById('goalAmount').value);
+  if (!(amount > 0)) { alert('กรุณากรอกจำนวนเป้าหมายให้ถูกต้อง'); return; }
+  
+  state.goal = { name, amount };
+  localStorage.setItem('goal_' + currentUser.id, JSON.stringify(state.goal));
+  render();
+});
+
+/* ============================================================
+   4. RENDER FUNCTION
+   ============================================================ */
+function render(){
+  if (!state) return;
+  
+  let income = 0, expense = 0;
+  state.transactions.forEach(t => t.type === 'income' ? income += t.amount : expense += t.amount);
+  const balance = income - expense;
+
+  document.getElementById('totalIncome').textContent = fmt(income);
+  document.getElementById('totalExpense').textContent = fmt(expense);
+  document.getElementById('balance').textContent = fmt(balance);
+
+  // Goal
+  const gd = document.getElementById('goalDisplay');
+  const ng = document.getElementById('noGoal');
+  if (state.goal){
+    gd.style.display = 'block'; ng.style.display = 'none';
+    document.getElementById('goalName').value = state.goal.name;
+    document.getElementById('goalAmount').value = state.goal.amount;
+    const pct = Math.min(100, Math.max(0, (balance / state.goal.amount) * 100));
+    
+    document.getElementById('goalLabel').innerHTML = 
+      '<svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none"/></svg>' + esc(state.goal.name);
+      
+    document.getElementById('goalPercent').textContent = pct.toFixed(1) + '%';
+    const bar = document.getElementById('goalBar');
+    bar.style.width = pct + '%';
+    bar.classList.toggle('done', pct >= 100);
+    document.getElementById('goalText').textContent = fmt(Math.max(0, balance)) + ' / ' + fmt(state.goal.amount);
+  } else {
+    gd.style.display = 'none'; ng.style.display = 'block';
+  }
+
+  // Transactions
+  const filter = document.getElementById('filterType').value;
+  const list = document.getElementById('txList');
+  const items = state.transactions.filter(t => filter === 'all' ? true : t.type === filter);
+  if (!items.length){
+    list.innerHTML = '<li class="empty">ยังไม่มีรายการ บันทึกเลย!</li>';
+    return;
+  }
+  list.innerHTML = items.map(t => {
+    const isIn = t.type === 'income';
+    const icon = t.slip
+      ? `<div class="tx-icon ${isIn?'in':'out'} clickable" data-slip="${t.slip}" onclick="openLightbox(this.dataset.slip)"><img src="${t.slip}" alt=""></div>`
+      : `<div class="tx-icon ${isIn?'in':'out'}">${isIn?'<svg class="ico" viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="12" rx="2"/><circle cx="12" cy="13" r="2.5"/><path d="M7 7V5h10v2"/></svg>':'<svg class="ico" viewBox="0 0 24 24"><path d="M5 4h14v16l-3-2-2 2-2-2-2 2-2-2-3 2V4z"/><path d="M9 8h6M9 12h6M9 16h3"/></svg>'}</div>`;
+    return `<li class="tx-item">
+      ${icon}
+      <div class="tx-info">
+        <div class="tx-desc">${esc(t.desc)}</div>
+        <div class="tx-cat">${esc(t.category)} · ${t.date}</div>
+      </div>
+      <div class="tx-amount ${isIn?'in':'out'}">${isIn?'+':'-'}${fmt(t.amount)}</div>
+      <button class="del-btn" onclick="deleteTx('${t.id}')" title="ลบ">
+        <svg class="ico" viewBox="0 0 24 24"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14M10 11v5M14 11v5"/></svg>
+      </button>
+    </li>`;
+  }).join('');
+}
+
+const fmt = n => n.toLocaleString('th-TH',{maximumFractionDigits:2}) + ' ฿';
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+document.getElementById('filterType').addEventListener('change', render);
+
+/* ============================================================
+   5. RECEIPT UPLOAD & OCR (เหมือนเดิม)
+   ============================================================ */
+let currentSlipData = null;
+const slipInput = document.getElementById('slipInput');
+const slipPreview = document.getElementById('slipPreview');
+const slipImg = document.getElementById('slipImg');
+const slipHint = document.getElementById('slipHint');
+const slipClear = document.getElementById('slipClear');
+const ocrBtn = document.getElementById('ocrBtn');
+const ocrStatus = document.getElementById('ocrStatus');
+
+function resetSlip(){
+  currentSlipData = null;
+  slipPreview.classList.remove('show');
+  slipImg.src = '';
+  slipInput.value = '';
+  slipHint.textContent = 'ยังไม่ได้แนบรูป';
+  ocrBtn.classList.remove('show');
+  ocrStatus.classList.remove('show', 'ok', 'err');
+  ocrStatus.innerHTML = '';
+}
+
+slipInput.addEventListener('change', function(e){
+  const file = e.target.files[0];
+  if (!file) return;
+  if (file.size > 3 * 1024 * 1024){
+    alert('รูปใหญ่เกิน 3MB กรุณาเลือกรูปที่เล็กลง');
+    resetSlip(); return;
+  }
+  const reader = new FileReader();
+  reader.onload = function(ev){
+    const img = new Image();
+    img.onload = function(){
+      const maxW = 800, maxH = 1200;
+      let w = img.width, h = img.height;
+      if (w > maxW || h > maxH){
+        const ratio = Math.min(maxW/w, maxH/h);
+        w = Math.round(w * ratio);
+        h = Math.round(h * ratio);
+      }
+      const cv = document.createElement('canvas');
+      cv.width = w; cv.height = h;
+      const ctx = cv.getContext('2d');
+      ctx.drawImage(img, 0, 0, w, h);
+      currentSlipData = cv.toDataURL('image/jpeg', 0.7);
+      slipImg.src = currentSlipData;
+      slipPreview.classList.add('show');
+      slipHint.textContent = 'แนบแล้ว · ' + (file.size/1024).toFixed(0) + ' KB';
+      ocrBtn.classList.add('show');
+    };
+    img.src = ev.target.result;
+  };
+  reader.readAsDataURL(file);
+});
+slipClear.addEventListener('click', resetSlip);
+
+let ocrWorker = null;
+async function runOCR(){
+  if (!currentSlipData) return;
+  ocrBtn.disabled = true;
+  ocrStatus.className = 'ocr-status show';
+  ocrStatus.innerHTML = '<svg class="ico" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span>กำลังอ่านสลิป...</span>';
+
+  try {
+    if (!ocrWorker){
+      ocrWorker = await Tesseract.createWorker(['tha', 'eng']);
+    }
+    const { data } = await ocrWorker.recognize(currentSlipData);
+    const text = data.text || '';
+
+    const result = extractAmount(text);
+    if (result){
+      document.getElementById('amount').value = result.amount;
+      ocrStatus.className = 'ocr-status show ok';
+      ocrStatus.innerHTML = '<svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8.5 12.5 2.5 2.5 4.5-5"/></svg><span>พบจำนวนเงิน <span class="amount-found">' + result.amount.toLocaleString('th-TH',{minimumFractionDigits:2}) + ' ฿</span></span>';
+
+      if (/เงินเข้า|รับเงิน|รับโอน|โอนเข้า|credited|received/i.test(text)){
+        document.getElementById('type').value = 'income';
+      }
+    } else {
+      ocrStatus.className = 'ocr-status show err';
+      ocrStatus.innerHTML = '<svg class="ico" viewBox="0 0 24 24"><path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg><span>อ่านข้อความได้แต่หาจำนวนเงินไม่เจอ</span>';
+    }
+  } catch(err){
+    ocrStatus.className = 'ocr-status show err';
+    ocrStatus.innerHTML = '<svg class="ico" viewBox="0 0 24 24"><path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg><span>สแกนไม่สำเร็จ</span>';
+  } finally {
+    ocrBtn.disabled = false;
+  }
+}
+document.getElementById('ocrBtn').addEventListener('click', runOCR);
+
+function extractAmount(text){
+  if (!text) return null;
+  const clean = text.replace(/,(?=\d{3})/g, '');
+  const candidates = [];
+  const reBaht = /(\d{1,3}(?:\.\d{1,2})|\d+(?:\.\d{1,2})?)\s*(?:บาท|THB|฿)/gi;
+  let m;
+  while ((m = reBaht.exec(clean)) !== null){
+    const v = parseFloat(m[1]);
+    if (v > 0 && v < 1e9) candidates.push({ v, score: 3 });
+  }
+  const reLabel = /(?:จำนวนเงิน|ยอดเงิน|ยอดโอน|ยอดชำระ|ยอดรวม|รวมทั้งสิ้น|total|amount|paid)\s*[:：]?\s*(\d+(?:\.\d{1,2})?)/gi;
+  while ((m = reLabel.exec(clean)) !== null){
+    const v = parseFloat(m[1]);
+    if (v > 0 && v < 1e9) candidates.push({ v, score: 5 });
+  }
+  const reDecimal = /\b(\d{2,}(?:\.\d{2}))\b/g;
+  while ((m = reDecimal.exec(clean)) !== null){
+    const v = parseFloat(m[1]);
+    if (v > 0 && v < 1e9) candidates.push({ v, score: 2 });
+  }
+  if (!candidates.length) return null;
+  candidates.sort((a,b) => (b.score - a.score) || (b.v - a.v));
+  return { amount: candidates[0].v };
+}
+
+/* ============================================================
+   6. LIGHTBOX & QUICK ADD
+   ============================================================ */
+window.openLightbox = function(src){
+  document.getElementById('lightboxImg').src = src;
+  document.getElementById('lightbox').classList.add('show');
+};
+document.getElementById('lightbox').addEventListener('click', function(){
+  this.classList.remove('show');
+});
+document.getElementById('quickAdd').addEventListener('click', () => {
+  document.getElementById('hero').scrollTo({ top: 200, behavior: 'smooth' });
+  setTimeout(() => document.getElementById('desc').focus(), 400);
+});
+
+/* ============================================================
+   7. AMBIENT YOUTUBE MUSIC
+   ============================================================ */
+const YT_VIDEO_ID = 'NBWxhdCgNyE';
+let ytPlayer = null, ytReady = false;
+
+(function loadYT(){
+  const tag = document.createElement('script');
+  tag.src = 'https://www.youtube.com/iframe_api';
+  const first = document.getElementsByTagName('script')[0];
+  first.parentNode.insertBefore(tag, first);
+})();
+
+window.onYouTubeIframeAPIReady = function(){
+  ytPlayer = new YT.Player('ytPlayer', {
+    height: '1', width: '1',
+    videoId: YT_VIDEO_ID,
+    playerVars: { autoplay: 1, mute: 1, loop: 1, playlist: YT_VIDEO_ID, controls: 0, disablekb: 1, fs: 0, modestbranding: 1, playsinline: 1 },
+    events: {
+      onReady: function(e){ ytReady = true; e.target.setVolume(35); e.target.mute(); e.target.playVideo(); },
+      onStateChange: function(e){ if (e.data === YT.PlayerState.ENDED) e.target.playVideo(); }
+    }
+  });
+};
+
+document.getElementById('sound').addEventListener('click', function(){
+  const btn = this;
+  const wasOn = btn.getAttribute('aria-pressed') === 'true';
+  if (!ytReady){ setTimeout(() => btn.click(), 500); return; }
+  if (wasOn){
+    ytPlayer.mute(); btn.setAttribute('aria-pressed', 'false');
+  } else {
+    ytPlayer.unMute(); ytPlayer.setVolume(35); ytPlayer.playVideo(); btn.setAttribute('aria-pressed', 'true');
+  }
+});
+
+/* ============================================================
+   8. BACKGROUND FX (Petals & Canopy)
+   ============================================================ */
+(function petals(){
+  const canvas = document.getElementById('petals');
+  const ctx = canvas.getContext('2d');
+  const DPR = Math.min(window.devicePixelRatio || 1, 2);
+  let W, H;
+  const COLORS = [['#c93a7c','#ffc2de'],['#d8466e','#ffd0d9'],['#7c4ad0','#e0cbff'],['#e2804a','#ffdcb4'],['#b0378f','#ffb3e0']];
+  const SPRITES = [], BLURS = [0, 1.5, 4, 8], PETAL_SIZE = 64, PAD = 20;
+
+  function makePetal(c1, c2){
+    const size = PETAL_SIZE + PAD*2;
+    const cv = document.createElement('canvas');
+    cv.width = cv.height = size;
+    const g = cv.getContext('2d');
+    g.translate(size/2, size/2);
+    g.beginPath();
+    const s = PETAL_SIZE;
+    g.moveTo(0, -0.5*s);
+    g.bezierCurveTo( 0.5*s, -0.35*s,  0.5*s,  0.35*s,  0,  0.5*s);
+    g.bezierCurveTo(-0.5*s,  0.35*s, -0.5*s, -0.35*s,  0, -0.5*s);
+    g.closePath();
+    const grad = g.createLinearGradient(0, -0.5*s, 0, 0.5*s);
+    grad.addColorStop(0, c1); grad.addColorStop(1, c2);
+    g.fillStyle = grad; g.fill();
+    return cv;
+  }
+  COLORS.forEach(([c1,c2]) => {
+    const base = makePetal(c1,c2);
+    BLURS.forEach(b => {
+      const cv = document.createElement('canvas');
+      cv.width = cv.height = base.width;
+      const g = cv.getContext('2d');
+      if (b > 0) g.filter = `blur(${b}px)`;
+      g.drawImage(base, 0, 0);
+      SPRITES.push(cv);
+    });
+  });
+
+  let petals = [];
+  const pointer = { x: .5, y: .5, tx: .5, ty: .5 };
+  let layerAlpha = 0, gust = 0;
+
+  function resize(){
+    W = window.innerWidth; H = window.innerHeight;
+    canvas.width = W * DPR; canvas.height = H * DPR;
+    canvas.style.width = W+'px'; canvas.style.height = H+'px';
+    ctx.setTransform(DPR,0,0,DPR,0,0);
+    const count = Math.max(30, Math.min(80, Math.floor(W*H/18000)));
+    petals = Array.from({length: count}, () => spawn(true));
+  }
+  function spawn(initial){
+    const z = Math.random();
+    return {
+      x: Math.random()*W, y: initial ? Math.random()*H : -60 - Math.random()*270,
+      z, size: 9 + z*z*44, vy: 18 + z*46 + Math.random()*10,
+      swayAmp: 14 + Math.random()*30, swayFreq: 0.5 + Math.random()*0.9,
+      swayPhase: Math.random()*Math.PI*2,
+      spin: (Math.random()-0.5)*1.6, angle: Math.random()*Math.PI*2,
+      flipSpeed: 1.2 + Math.random()*2.2, flipPhase: Math.random()*Math.PI*2,
+      colorIdx: Math.floor(Math.random()*COLORS.length),
+    };
+  }
+  function blurIdx(z){
+    if (z > .88) return 3; if (z > .72) return 2;
+    if (z < .12) return 1; return 0;
+  }
+
+  let last = performance.now();
+  function frame(now){
+    const dt = Math.min((now - last) / 1000, 0.05); last = now;
+    pointer.x += (pointer.tx - pointer.x) * Math.min(1, dt*3);
+    pointer.y += (pointer.ty - pointer.y) * Math.min(1, dt*3);
+    const targetAlpha = 1; layerAlpha += (targetAlpha - layerAlpha) * Math.min(1, dt*1.2);
+
+    ctx.clearRect(0, 0, W, H);
+    for (const p of petals){
+      const px = -(pointer.x - .5) * 60 * (.2 + p.z);
+      const py = -(pointer.y - .5) * 34 * (.2 + p.z);
+      p.swayPhase += p.swayFreq * dt; p.angle += p.spin * dt; p.flipPhase += p.flipSpeed * dt;
+      let vx = Math.cos(p.swayPhase) * p.swayAmp; let vy = p.vy;
+      p.x += vx * dt; p.y += vy * dt;
+      if (p.y > H + 40 || p.x < -80 || p.x > W + 80){ Object.assign(p, spawn(false)); continue; }
+      const flip = Math.abs(Math.cos(p.flipPhase));
+      const scaleX = 0.25 + 0.75 * flip;
+      const alpha = (0.6 + p.z*.4) * (0.55 + 0.45*flip) * layerAlpha;
+      if (alpha < 0.02) continue;
+      const sprite = SPRITES[p.colorIdx*4 + blurIdx(p.z)]; const s = p.size;
+      ctx.save(); ctx.globalAlpha = alpha; ctx.translate(p.x + px, p.y + py);
+      ctx.rotate(p.angle); ctx.scale(scaleX, 1);
+      ctx.drawImage(sprite, -s/2 - PAD/2, -s/2 - PAD/2, (sprite.width / PETAL_SIZE) * s, (sprite.height / PETAL_SIZE) * s);
+      ctx.restore();
+    }
+    requestAnimationFrame(frame);
+  }
+  window.addEventListener('resize', resize);
+  window.addEventListener('pointermove', e => { pointer.tx = e.clientX / W; pointer.ty = e.clientY / H; });
+  resize(); requestAnimationFrame(frame);
+})();
+
+(function canopy(){
+  const container = document.querySelector('.js-canvas-container');
+  const canvas = document.createElement('canvas');
+  canvas.style.cssText = 'display:block;width:100%;height:100%;transform:scaleY(-1);';
+  container.appendChild(canvas);
+  const ctx = canvas.getContext('2d');
+  const DPR = Math.min(window.devicePixelRatio || 1, 2);
+  let W, H;
+  const PALETTE = {
+    lilac: ['#9C7BE0','#DCC8FF'], violet: ['#6E4FC8','#9C7BE0'],
+    rose: ['#D8466E','#FF7FB0'], pink: ['#FF7FB0','#FFC2DE'],
+    peach: ['#F0A060','#FFD8A8'], wine: ['#762648','#4E2860'],
+    bronze: ['#703E28','#4E2860'], plum: ['#4E2860','#762648'], spark: ['#FFC48C','#FFC48C'],
+  };
+  const KEYS = Object.keys(PALETTE);
+  let points = []; const mouse = { x: .5, y: .5, ax: .5, ay: .5 };
+
+  function makePoints(){
+    const count = Math.floor(Math.min(1400, Math.max(500, W*H/1400)));
+    points = [];
+    for (let i = 0; i < count; i++){
+      let x, y, tries = 0;
+      do { x = Math.random(); y = Math.random() * 0.65; tries++; }
+      while (tries < 5 && x > 0.32 && x < 0.68 && y < 0.35);
+      const key = KEYS[Math.floor(Math.random()*KEYS.length)];
+      const [c1,c2] = PALETTE[key];
+      const isLeaf = key === 'wine' || key === 'bronze' || key === 'plum';
+      const isSpark = key === 'spark';
+      const size = isLeaf ? (2 + Math.random()*4) : isSpark ? (1.2 + Math.random()*1.8) : (3 + Math.random()*7);
+      points.push({ x, y, baseX: x, baseY: y, size, c1, c2, isLeaf, isSpark, phase: Math.random()*Math.PI*2, freq: 0.3 + Math.random()*1.2, sway: isLeaf ? 6 + Math.random()*10 : 3 + Math.random()*8, bright: Math.random()*0.5 + 0.5 });
+    }
+  }
+  function resize(){ W = window.innerWidth; H = window.innerHeight; canvas.width = W * DPR; canvas.height = H * DPR; ctx.setTransform(DPR,0,0,DPR,0,0); makePoints(); }
+  let last = performance.now(), t = 0;
+  function frame(now){
+    const dt = Math.min((now - last)/1000, 0.05); last = now; t += dt;
+    mouse.ax += (mouse.x - mouse.ax) * Math.min(1, dt*4); mouse.ay += (mouse.y - mouse.ay) * Math.min(1, dt*4);
+    ctx.clearRect(0, 0, W, H);
+    const mx = mouse.ax * W, my = mouse.ay * H, pushR = 140, pushR2 = pushR * pushR;
+    for (const p of points){
+      const swayX = Math.sin(t*p.freq + p.phase) * p.sway; const swayY = Math.cos(t*p.freq*0.7 + p.phase) * p.sway * 0.4;
+      let x = p.baseX * W + swayX, y = p.baseY * H + swayY;
+      const dx = x - mx, dy = y - my; const d2 = dx*dx + dy*dy; let touch = 0;
+      if (d2 < pushR2){ const d = Math.sqrt(d2) || 1; const f = 1 - d/pushR; const push = f * f * 46; x += (dx/d) * push; y += (dy/d) * push; touch = f; }
+      let alpha = p.bright * (1 + touch * 3);
+      const size = p.size * (1 + touch * 1.5); const rad = size * 2.2;
+      const grad = ctx.createRadialGradient(x, y, 0, x, y, rad);
+      grad.addColorStop(0, hexA(p.c2, Math.min(1, alpha))); grad.addColorStop(0.45, hexA(p.c1, Math.min(1, alpha*0.6))); grad.addColorStop(1, hexA(p.c1, 0));
+      ctx.fillStyle = grad; ctx.beginPath(); ctx.arc(x, y, rad, 0, Math.PI*2); ctx.fill();
+    }
+    requestAnimationFrame(frame);
+  }
+  function hexA(hex, a){ const n = parseInt(hex.slice(1), 16); return `rgba(${(n>>16)&255},${(n>>8)&255},${n&255},${a})`; }
+  window.addEventListener('resize', resize); window.addEventListener('pointermove', e => { mouse.x = e.clientX / W; mouse.y = 1 - e.clientY / H; });
+  resize(); requestAnimationFrame(frame);
+})();
+
+window.addEventListener('load', () => {
+  setTimeout(() => {
+    document.getElementById('loader').classList.add('gone');
+  }, 500);
+});
+</script>
+</body>
+</html>
