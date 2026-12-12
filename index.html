@@ -10,6 +10,14 @@
 <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 
+<!-- PWA Settings -->
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#9C7BE0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="PROJ3CTX">
+<link rel="apple-touch-icon" href="https://cdn-icons-png.flaticon.com/512/2489/2489756.png">
+
 <style>
   :root{
     --cream:#f5efe2; --dark:#151510; --lilac:#9C7BE0; --violet:#6E4FC8; --rose:#D8466E; --pink:#FF7FB0; --peach:#F0A060;
@@ -32,7 +40,7 @@
   #valley canvas{display:block;width:100%;height:100%;}
   #petals{position:fixed;inset:0;z-index:1;pointer-events:none;}
 
-  /* UI Shell (เปิดให้ Scroll ได้ปกติ) */
+  /* UI Shell */
   .ui { position: relative; z-index: 2; width: 100%; pointer-events: none; opacity: 0; transition: opacity 1s ease; }
   .ui.on { opacity: 1; }
   .ui * { pointer-events: auto; }
@@ -158,6 +166,40 @@
     .form-row{gap:8px;}
     input, select, button.submit { flex: 1 1 100%; width: 100%; }
   }
+
+  /* Transactions */
+  .filter-row{display:flex;gap:calc(8*var(--u));margin-bottom:calc(12*var(--u));}
+  .filter-row select{font-size:calc(12*var(--u));padding:calc(8*var(--u)) calc(30*var(--u)) calc(8*var(--u)) calc(14*var(--u));}
+  .tx-list{list-style:none;max-height:calc(340*var(--u));overflow-y:auto;scrollbar-width:thin;scrollbar-color:rgba(245,239,226,.2) transparent;}
+  .tx-list::-webkit-scrollbar{width:5px;} .tx-list::-webkit-scrollbar-thumb{background:rgba(245,239,226,.2);border-radius:3px;}
+  .tx-item{display:flex;align-items:center;gap:calc(12*var(--u));padding:calc(12*var(--u)) calc(8*var(--u));border-bottom:1px solid rgba(245,239,226,.07);transition:background .2s;border-radius:calc(10*var(--u));}
+  .tx-item:hover{background:rgba(245,239,226,.04);} .tx-item:last-child{border-bottom:none;}
+  .tx-icon{width:calc(42*var(--u));height:calc(42*var(--u));border-radius:calc(12*var(--u));display:flex;align-items:center;justify-content:center;flex-shrink:0;border:1px solid rgba(245,239,226,.1);overflow:hidden;position:relative;}
+  .tx-icon .ico{width:calc(20*var(--u));height:calc(20*var(--u));}
+  .tx-icon.in{background:rgba(123,224,168,.12);border-color:rgba(123,224,168,.3);color:#9ff0c4;}
+  .tx-icon.out{background:rgba(216,70,110,.12);border-color:rgba(216,70,110,.3);color:#ffb3c8;}
+  
+  /* 👇 แก้ไขส่วนนี้ให้ล็อคขนาดรูปภาพเป๊ะๆ 👇 */
+  .tx-icon img{
+    width: 100% !important; 
+    height: 100% !important; 
+    max-width: 100% !important; 
+    max-height: 100% !important; 
+    object-fit: cover !important; 
+  }
+  /* 👆 จบส่วนที่แก้ 👆 */
+  
+  .tx-icon.clickable{cursor:zoom-in;}
+  .tx-info{flex:1;min-width:0;} .tx-desc{font-weight:600;font-size:calc(14*var(--u));overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .tx-cat{font-size:calc(11.5*var(--u));opacity:.5;margin-top:2px;letter-spacing:.03em;display:flex;align-items:center;gap:calc(4*var(--u));}
+  .tx-cat .ico{width:calc(11*var(--u));height:calc(11*var(--u));}
+  .tx-amount{font-weight:700;font-size:calc(15*var(--u));white-space:nowrap;font-family:'Antonio',sans-serif;letter-spacing:.02em;}
+  .tx-amount.in{color:#9ff0c4;} .tx-amount.out{color:#ffb3c8;}
+  .action-btn{background:none;border:none;cursor:pointer;padding:calc(6*var(--u));border-radius:calc(8*var(--u));opacity:.45;transition:.2s;color:var(--cream);display:flex;align-items:center;justify-content:center;}
+  .action-btn .ico{width:calc(16*var(--u));height:calc(16*var(--u));}
+  .action-btn:hover{opacity:1;background:rgba(245,239,226,.1);color:var(--cream);}
+  .del-btn:hover{background:rgba(216,70,110,.2);color:#ffb3c8;}
+
 </style>
 </head>
 <body>
@@ -227,7 +269,7 @@
         </div>
       </div>
 
-      <!-- ทำไมต้อง PROJ3CTX? (แก้ไขคำแล้ว) -->
+      <!-- ทำไมต้อง PROJ3CTX? -->
       <div style="margin-top: 60px;">
         <h2 style="font-size:24px; margin-bottom:8px;">ทำไมต้อง PROJ3CTX?</h2>
         <p style="font-size:14px; opacity:.6; margin-bottom:24px;">เรียบง่าย ใช้เร็ว และไม่ยั๊งไม่เกินจำเป็น</p>
@@ -1184,6 +1226,18 @@
   })();
 
   window.addEventListener('load', () => { setTimeout(() => { document.getElementById('loader').classList.add('gone'); }, 500); });
+
+  // Register Service Worker for PWA
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('sw.js')
+        .then(registration => {
+          console.log('ServiceWorker registration successful with scope: ', registration.scope);
+        }, err => {
+          console.log('ServiceWorker registration failed: ', err);
+        });
+    });
+  }
 </script>
 </body>
 </html>
