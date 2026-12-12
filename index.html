@@ -13,10 +13,10 @@
 <style>
   :root{--cream:#f5efe2;--dark:#151510;--lilac:#9C7BE0;--violet:#6E4FC8;--rose:#D8466E;--pink:#FF7FB0;--peach:#F0A060;--u: min(calc(100vw/1600), calc(100vh/900));}
   *{box-sizing:border-box;margin:0;padding:0;}
-  
+
   /* Layout */
   html,body{height:100%;overflow:hidden;background:#000;font-family:'Manrope',sans-serif;-webkit-font-smoothing:antialiased;color:var(--cream);}
-  
+
   /* Background */
   #valley{position:fixed;inset:0;z-index:0;background:radial-gradient(circle at 50% 40%,#181224 0%,#0b0a12 55%,#000 100%);}
   #valley canvas{display:block;width:100%;height:100%;}
@@ -174,6 +174,14 @@
   .lb-btn{background:rgba(255,255,255,.1);border:none;color:#fff;padding:10px 20px;border-radius:99px;cursor:pointer;font-family:inherit;font-weight:600;display:flex;align-items:center;gap:8px;transition:.2s;}
   .lb-btn:hover{background:rgba(255,255,255,.2);}
 
+  /* Loader */
+  .loader{position:fixed;inset:0;z-index:200;background:#000;display:flex;align-items:center;justify-content:center;gap:8px;transition:opacity .6s ease;}
+  .loader.gone{opacity:0;pointer-events:none;}
+  .loader span{width:10px;height:10px;border-radius:50%;background:var(--lilac);animation:bounce 1s infinite ease-in-out;}
+  .loader span:nth-child(2){animation-delay:.15s;background:var(--pink);}
+  .loader span:nth-child(3){animation-delay:.3s;background:var(--peach);}
+  @keyframes bounce{0%,80%,100%{transform:scale(.5);opacity:.4;}40%{transform:scale(1);opacity:1;}}
+
   /* Mobile */
   @media (max-width: 820px) {
     :root{--u:1px;}
@@ -223,10 +231,10 @@
     .music-btn svg{width:20px; height:20px;}
     .loader span{min-width:6px; min-height:6px; width:9px; height:9px;}
   }
-  
+
   @media (prefers-reduced-motion:reduce){
-    .loader span{animation:none;} 
-    .progress-bar,.card,.ui{transition:none;} 
+    .loader span{animation:none;}
+    .progress-bar,.card,.ui{transition:none;}
     .ocr-btn[disabled] .ico{animation:none;}
   }
 </style>
@@ -242,7 +250,7 @@
   <div class="auth-box">
     <h2>PROJ3CTX</h2>
     <div class="auth-sub">Sign in to manage your money</div>
-    
+
     <button class="btn-google" id="googleBtn">
       <svg viewBox="0 0 48 48">
         <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/>
@@ -252,7 +260,7 @@
       </svg>
       Continue with Google
     </button>
-    
+
     <div class="auth-msg" id="authMsg"></div>
   </div>
 </div>
@@ -307,7 +315,7 @@
           <div class="slip-upload">
             <label class="file-btn" for="slipInput"><svg class="ico" viewBox="0 0 24 24"><path d="M21 12.5 12.5 21a5 5 0 0 1-7-7l8.5-8.5a3.5 3.5 0 1 1 5 5L10.5 19a2 2 0 0 1-2.8-2.8l8-8"/></svg> แนบสลิป</label>
             <input type="file" id="slipInput" accept="image/*">
-            
+
             <div class="slip-preview" id="slipPreview">
               <img id="slipImg" alt="">
               <button type="button" id="slipClear" title="ลบรูป"><svg class="ico" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
@@ -321,11 +329,13 @@
             <span class="slip-hint" id="slipHint">ยังไม่ได้แนบรูป</span>
           </div>
           <div class="ocr-status" id="ocrStatus"></div>
+          <div class="ocr-status" id="formMsg"></div>
         </form>
       </div>
 
       <div class="panel">
         <h2><svg class="ico" viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg> All entries · รายการทั้งหมด</h2>
+        <div class="ocr-status" id="txError"></div>
         <div class="filter-row"><select id="filterType"><option value="all">ทั้งหมด</option><option value="income">เฉพาะรายรับ</option><option value="expense">เฉพาะรายจ่าย</option></select></div>
         <ul class="tx-list" id="txList"></ul>
       </div>
@@ -335,13 +345,13 @@
     <div id="view-goal" class="view-section">
       <h1 class="headline">Dream Big.</h1>
       <p class="cap">Save for what matters.</p>
-      
+
       <div class="panel" style="margin-top:20px;">
         <div id="noGoal" class="empty" style="padding:40px 0;">
           <svg class="ico" viewBox="0 0 24 24" style="width:48px;height:48px;opacity:.5;margin-bottom:12px;"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none"/></svg>
           <span>ยังไม่มีเป้าหมาย <br> ตั้งเป้าหมายเพื่อเริ่มเก็บเงินเลย!</span>
         </div>
-        
+
         <div id="goalDisplay" style="display:none;">
           <div class="goal-header"><div class="goal-title" id="goalLabel">ชื่อเป้าหมาย</div></div>
           <div class="goal-stats-grid">
@@ -383,7 +393,7 @@
     <div id="view-webhook" class="view-section">
       <h1 class="headline" style="color:var(--rose);">Admin Panel.</h1>
       <p class="cap">Manage Discord Integration</p>
-      
+
       <div class="panel" style="margin-top:20px;">
         <h2><svg class="ico" viewBox="0 0 24 24" style="color:var(--rose);"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><path d="m22 6-10 7L2 6"/></svg> ตั้งค่า Discord Webhook (สำหรับ Admin)</h2>
         <div class="form-row">
@@ -403,7 +413,7 @@
   </button>
 </div>
 
-<div class="loader" id="loader"><span></span></div>
+<div class="loader" id="loader"><span></span><span></span><span></span></div>
 <div class="lightbox" id="lightbox">
   <div class="lightbox-tools">
     <button class="lb-btn" id="downloadLbBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="20" height="20"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg> ดาวน์โหลด</button>
@@ -446,11 +456,44 @@
     const { collection, addDoc, query, where, orderBy, getDocs, deleteDoc, doc, setDoc, getDoc, updateDoc } = window.firebaseDbFns;
 
     let currentUser = null;
-    let state = { transactions: [], goal: null };
+    let state = { transactions: [], goal: null, txError: null };
     let myChart = null;
     let globalDiscordWebhook = null;
 
     const adminEmail = 'mellmiww150@gmail.com';
+
+    /* ============================================================
+       UTILS  (ย้ายขึ้นบน เพื่อให้เรียกใช้ได้ทุกจุด)
+    ============================================================ */
+    window.fmt = n => Number(n || 0).toLocaleString('th-TH', { maximumFractionDigits: 2 }) + ' ฿';
+    window.esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+    // แปลง createdAt (ได้ทั้ง Firestore Timestamp / Date / number / string) → milliseconds
+    function tsMillis(v) {
+      if (!v) return 0;
+      if (typeof v.toMillis === 'function') return v.toMillis();   // Firestore Timestamp
+      if (v instanceof Date) return v.getTime();
+      if (typeof v === 'number') return v;
+      const d = new Date(v);
+      return isNaN(d.getTime()) ? 0 : d.getTime();
+    }
+
+    // แปลง error ของ Firebase เป็นข้อความที่คนอ่านรู้เรื่อง
+    function friendlyErr(err) {
+      const code = (err && err.code) || '';
+      if (code.indexOf('failed-precondition') !== -1) return 'ต้องสร้าง Index ใน Firestore (ดูข้อความใน Console)';
+      if (code.indexOf('permission-denied') !== -1) return 'Firestore Rules ไม่อนุญาตให้อ่าน/เขียนคอลเลกชันนี้';
+      if (code.indexOf('unavailable') !== -1) return 'เชื่อมต่อ Firebase ไม่ได้ (เน็ต / มีตัวบล็อกโฆษณา)';
+      if (code.indexOf('invalid-argument') !== -1) return 'ข้อมูลใหญ่เกินขีดจำกัดของเอกสาร (สลิปอาจใหญ่ไป)';
+      return (err && err.message) || String(err);
+    }
+
+    function showAlert(el, msg, kind) {
+      if (!el) return;
+      el.className = 'ocr-status show' + (kind ? ' ' + kind : '');
+      el.innerHTML = '<span>' + window.esc(msg) + '</span>';
+    }
+    function hideAlert(el) { if (el) { el.classList.remove('show'); el.innerHTML = ''; } }
 
     const authModal = document.getElementById('authModal');
     const googleBtn = document.getElementById('googleBtn');
@@ -495,7 +538,7 @@
         currentUser = user;
         authModal.classList.add('hidden');
         document.getElementById('ui').classList.add('on');
-        
+
         if (user.email === adminEmail) {
           document.getElementById('nav-webhook').style.display = 'block';
           loadAdminSettings();
@@ -504,7 +547,7 @@
         }
 
         await loadData();
-        if(ytPlayer && ytReady) { ytPlayer.mute(); ytPlayer.playVideo(); }
+        if (ytPlayer && ytReady) { ytPlayer.mute(); ytPlayer.playVideo(); }
         await sendDiscordLog(`**ผู้ใช้เข้าสู่ระบบ:** ${user.email}\n**ชื่อ:** ${user.displayName || 'ไม่ระบุ'}`, 0x7be0a8, '🟢 Login');
 
       } else {
@@ -519,18 +562,20 @@
 
     // Admin Settings
     async function loadAdminSettings() {
-      const settingsRef = doc(db, "settings", "discord");
-      const snap = await getDoc(settingsRef);
-      if (snap.exists()) {
-        globalDiscordWebhook = snap.data().url;
-        document.getElementById('webhookUrlInput').value = globalDiscordWebhook || '';
-      }
+      try {
+        const settingsRef = doc(db, "settings", "discord");
+        const snap = await getDoc(settingsRef);
+        if (snap.exists()) {
+          globalDiscordWebhook = snap.data().url;
+          document.getElementById('webhookUrlInput').value = globalDiscordWebhook || '';
+        }
+      } catch (err) { console.error('[loadAdminSettings]', err); }
     }
 
     document.getElementById('saveWebhookBtn').addEventListener('click', async () => {
       const url = document.getElementById('webhookUrlInput').value.trim();
       const statusEl = document.getElementById('webhookStatus');
-      if (!url.startsWith('https://discord.com/api/webhooks/')) {
+      if (url.indexOf('https://discord.com/api/webhooks/') !== 0) {
         statusEl.style.color = '#ffb3c8';
         statusEl.textContent = 'URL ไม่ถูกต้อง กรุณาใช้ลิงก์จาก Discord';
         return;
@@ -559,31 +604,75 @@
       });
     });
 
-    // Load Data
+    /* ============================================================
+       LOAD DATA
+       ✦ แก้ไข: ตัด orderBy ออก (เลี่ยงบังคับ Composite Index)
+                + ครอบ try/catch ให้ error โชว์บนหน้าจอ
+                + แยก error ของ transactions / goals ไม่ให้ล้มทั้งชุด
+    ============================================================ */
     async function loadData() {
       if (!currentUser) return;
-      const txQuery = query(collection(db, "transactions"), where("userId", "==", currentUser.uid), orderBy("createdAt", "desc"));
-      const querySnapshot = await getDocs(txQuery);
-      state.transactions = querySnapshot.docs.map(doc => ({
-        id: doc.id, desc: doc.data().desc, amount: Number(doc.data().amount),
-        type: doc.data().type, category: doc.data().category, account: doc.data().account || 'เงินสด', slip: doc.data().slip, date: doc.data().date
-      }));
+      const errEl = document.getElementById('txError');
 
-      const goalRef = doc(db, "goals", currentUser.uid);
-      const goalSnap = await getDoc(goalRef);
-      if (goalSnap.exists()) {
-        state.goal = { name: goalSnap.data().name, target: Number(goalSnap.data().target), saved: Number(goalSnap.data().saved) };
-      } else {
+      // --- transactions ---
+      let txErr = null;
+      try {
+        const txQuery = query(collection(db, "transactions"), where("userId", "==", currentUser.uid));
+        const querySnapshot = await getDocs(txQuery);
+
+        const rows = querySnapshot.docs.map(d => {
+          const x = d.data() || {};
+          return {
+            id: d.id,
+            desc: x.desc || '',
+            amount: Number(x.amount) || 0,
+            type: x.type || 'expense',
+            category: x.category || 'อื่นๆ',
+            account: x.account || 'เงินสด',
+            slip: x.slip || null,
+            date: x.date || '',
+            createdAt: x.createdAt || null
+          };
+        });
+
+        // เรียงใหม่→เก่า ฝั่ง client (แทน orderBy ฝั่ง server)
+        rows.sort((a, b) => tsMillis(b.createdAt) - tsMillis(a.createdAt));
+        state.transactions = rows;
+      } catch (err) {
+        console.error('[loadData] transactions error:', err);
+        state.transactions = [];
+        txErr = err;
+      }
+
+      // --- goal ---
+      try {
+        const goalRef = doc(db, "goals", currentUser.uid);
+        const goalSnap = await getDoc(goalRef);
+        if (goalSnap.exists()) {
+          const g = goalSnap.data() || {};
+          state.goal = { name: g.name || '', target: Number(g.target) || 0, saved: Number(g.saved) || 0 };
+        } else {
+          state.goal = null;
+        }
+      } catch (err) {
+        console.error('[loadData] goal error:', err);
         state.goal = null;
       }
+
+      state.txError = txErr;
+      if (txErr) showAlert(errEl, 'โหลดรายการไม่สำเร็จ: ' + friendlyErr(txErr), 'err');
+      else hideAlert(errEl);
+
       render();
     }
 
-    // Render UI
-    window.render = function() {
+    /* ============================================================
+       RENDER UI
+    ============================================================ */
+    window.render = function () {
       if (!state) return;
       let income = 0, expense = 0;
-      state.transactions.forEach(t => t.type === 'income' ? income += t.amount : expense += t.amount);
+      state.transactions.forEach(t => { if (t.type === 'income') income += t.amount; else expense += t.amount; });
       const balance = income - expense;
 
       document.getElementById('totalIncome').textContent = fmt(income);
@@ -593,12 +682,12 @@
       const gd = document.getElementById('goalDisplay');
       const ng = document.getElementById('noGoal');
       const formBox = document.getElementById('goalFormBox');
-      
-      if (state.goal){
+
+      if (state.goal) {
         gd.style.display = 'block'; ng.style.display = 'none'; formBox.style.display = 'none';
         const remain = Math.max(0, state.goal.target - state.goal.saved);
-        const pct = Math.min(100, Math.max(0, (state.goal.saved / state.goal.target) * 100));
-        
+        const pct = state.goal.target > 0 ? Math.min(100, Math.max(0, (state.goal.saved / state.goal.target) * 100)) : 0;
+
         document.getElementById('goalLabel').textContent = state.goal.name;
         document.getElementById('goalTargetTxt').textContent = fmt(state.goal.target);
         document.getElementById('goalSavedTxt').textContent = fmt(state.goal.saved);
@@ -613,64 +702,99 @@
       const filter = document.getElementById('filterType').value;
       const list = document.getElementById('txList');
       const items = state.transactions.filter(t => filter === 'all' ? true : t.type === filter);
-      if (!items.length){ list.innerHTML = '<li class="empty">ยังไม่มีรายการ บันทึกเลย!</li>'; return; }
-      
+
+      if (!items.length) {
+        list.innerHTML = state.txError
+          ? '<li class="empty">โหลดรายการไม่สำเร็จ — ดูข้อความแจ้งเตือนด้านบน</li>'
+          : '<li class="empty">ยังไม่มีรายการ บันทึกเลย!</li>';
+        return;
+      }
+
       list.innerHTML = items.map(t => {
         const isIn = t.type === 'income';
+
         const icon = t.slip
-          ? `<div class="tx-icon ${isIn?'in':'out'} clickable" data-slip="${t.slip}" onclick="openLightbox(this.dataset.slip)"><img src="${t.slip}" alt=""></div>`
-          : `<div class="tx-icon ${isIn?'in':'out'}">${isIn?'<svg class="ico" viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="12" rx="2"/><circle cx="12" cy="13" r="2.5"/><path d="M7 7V5h10v2"/></svg>':'<svg class="ico" viewBox="0 0 24 24"><path d="M5 4h14v16l-3-2-2 2-2-2-2 2-2-2-3 2V4z"/><path d="M9 8h6M9 12h6M9 16h3"/></svg>'}</div>`;
-        
-        const dlBtn = t.slip 
-          ? `<button class="action-btn" onclick="downloadSlip('${t.slip}', '${t.id}')" title="ดาวน์โหลดสลิป"><svg class="ico" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg></button>` 
+          ? `<div class="tx-icon ${isIn ? 'in' : 'out'} clickable" data-slip="${t.slip}" title="ดูสลิป"><img src="${t.slip}" alt=""></div>`
+          : `<div class="tx-icon ${isIn ? 'in' : 'out'}">${isIn
+              ? '<svg class="ico" viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="12" rx="2"/><circle cx="12" cy="13" r="2.5"/><path d="M7 7V5h10v2"/></svg>'
+              : '<svg class="ico" viewBox="0 0 24 24"><path d="M5 4h14v16l-3-2-2 2-2-2-2 2-2-2-3 2V4z"/><path d="M9 8h6M9 12h6M9 16h3"/></svg>'}</div>`;
+
+        // ใช้ data-attribute + event delegation แทนการยัด base64 ลง onclick
+        const dlBtn = t.slip
+          ? `<button class="action-btn dl-slip" data-slip="${t.slip}" data-id="${t.id}" title="ดาวน์โหลดสลิป"><svg class="ico" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg></button>`
           : '';
 
         return `<li class="tx-item">
           ${icon}
           <div class="tx-info">
             <div class="tx-desc">${esc(t.desc)}</div>
-            <div class="tx-cat">${esc(t.category)} · ${esc(t.account)} · ${t.date}</div>
+            <div class="tx-cat">${esc(t.category)} · ${esc(t.account)} · ${esc(t.date)}</div>
           </div>
-          <div class="tx-amount ${isIn?'in':'out'}">${isIn?'+':'-'}${fmt(t.amount)}</div>
+          <div class="tx-amount ${isIn ? 'in' : 'out'}">${isIn ? '+' : '-'}${fmt(t.amount)}</div>
           ${dlBtn}
-          <button class="action-btn del-btn" onclick="deleteTx('${t.id}')" title="ลบ"><svg class="ico" viewBox="0 0 24 24"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14M10 11v5M14 11v5"/></svg></button>
+          <button class="action-btn del-btn" data-id="${t.id}" title="ลบ"><svg class="ico" viewBox="0 0 24 24"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14M10 11v5M14 11v5"/></svg></button>
         </li>`;
       }).join('');
     };
 
-    // Save Transaction
+    /* ============================================================
+       SAVE TRANSACTION
+       ✦ แก้ไข: แจ้งเตือนเมื่อกรอกไม่ครบ (เดิม return เงียบ)
+                + await loadData() เพื่อให้ error ถูกจับใน try นี้
+    ============================================================ */
     document.getElementById('txForm').addEventListener('submit', async e => {
       e.preventDefault();
       if (!currentUser) return;
+
       const saveBtn = document.getElementById('saveBtn');
+      const formMsg = document.getElementById('formMsg');
       const desc = document.getElementById('desc').value.trim();
       const amount = parseFloat(document.getElementById('amount').value);
       const type = document.getElementById('type').value;
       const category = document.getElementById('category').value;
       const account = document.getElementById('account').value;
-      
-      if (!desc || !(amount > 0)) return;
 
-      saveBtn.disabled = true; saveBtn.textContent = 'กำลังบันทึก...';
+      if (!desc) { showAlert(formMsg, 'กรุณากรอกรายละเอียดรายการ', 'err'); document.getElementById('desc').focus(); return; }
+      if (!(amount > 0)) { showAlert(formMsg, 'กรุณากรอกจำนวนเงินให้มากกว่า 0', 'err'); document.getElementById('amount').focus(); return; }
+
+      const originalHTML = saveBtn.innerHTML;
+      saveBtn.disabled = true;
+      saveBtn.textContent = 'กำลังบันทึก...';
+
       try {
         await addDoc(collection(db, "transactions"), {
           userId: currentUser.uid, desc, amount, type, category, account,
-          slip: window.currentSlipData || null, date: new Date().toLocaleString('th-TH',{dateStyle:'short',timeStyle:'short'}),
+          slip: window.currentSlipData || null,
+          date: new Date().toLocaleString('th-TH', { dateStyle: 'short', timeStyle: 'short' }),
           createdAt: new Date()
         });
-        e.target.reset(); window.resetSlip(); loadData();
+
+        e.target.reset();
+        window.resetSlip();
+        showAlert(formMsg, 'บันทึกแล้ว ✓ กำลังอัปเดตรายการ...', 'ok');
+
+        await loadData();   // ← รอโหลด+เรนเดอร์จริง ถ้าพังจะถูก catch ด้านล่าง
+
+        setTimeout(() => hideAlert(formMsg), 2000);
       } catch (err) {
-        alert('เกิดข้อผิดพลาด: ' + err.message);
+        console.error('[save] error:', err);
+        showAlert(formMsg, 'บันทึกไม่สำเร็จ: ' + friendlyErr(err), 'err');
       } finally {
-        saveBtn.disabled = false; saveBtn.innerHTML = '<svg class="ico" viewBox="0 0 24 24"><path d="M5 12l4 4L19 6"/></svg> บันทึก';
+        saveBtn.disabled = false;
+        saveBtn.innerHTML = originalHTML;
       }
     });
 
     // Delete Transaction
-    window.deleteTx = async function(id){
+    window.deleteTx = async function (id) {
       if (!confirm('ลบรายการนี้?')) return;
-      await deleteDoc(doc(db, "transactions", id));
-      loadData();
+      try {
+        await deleteDoc(doc(db, "transactions", id));
+        await loadData();
+      } catch (err) {
+        console.error('[deleteTx]', err);
+        showAlert(document.getElementById('txError'), 'ลบไม่สำเร็จ: ' + friendlyErr(err), 'err');
+      }
     };
 
     // Goal System
@@ -678,16 +802,20 @@
       const name = document.getElementById('goalName').value.trim();
       const target = parseFloat(document.getElementById('goalAmount').value);
       if (!name || !(target > 0)) { alert('กรุณากรอกชื่อและจำนวนเป้าหมาย'); return; }
-      await setDoc(doc(db, "goals", currentUser.uid), { name, target, saved: state.goal ? state.goal.saved : 0 });
-      loadData();
+      try {
+        await setDoc(doc(db, "goals", currentUser.uid), { name: name, target: target, saved: state.goal ? state.goal.saved : 0 });
+        await loadData();
+      } catch (err) { alert('บันทึกเป้าหมายไม่สำเร็จ: ' + friendlyErr(err)); }
     });
 
     document.getElementById('addFundBtn').addEventListener('click', async () => {
       if (!state.goal) return;
       const amount = parseFloat(prompt('ระบุจำนวนเงินที่ต้องการฝากเข้าเป้าหมาย (บาท):'));
       if (!amount || amount <= 0) return;
-      await updateDoc(doc(db, "goals", currentUser.uid), { saved: state.goal.saved + amount });
-      loadData();
+      try {
+        await updateDoc(doc(db, "goals", currentUser.uid), { saved: state.goal.saved + amount });
+        await loadData();
+      } catch (err) { alert('ฝากเงินไม่สำเร็จ: ' + friendlyErr(err)); }
     });
 
     document.getElementById('editGoalBtn').addEventListener('click', () => {
@@ -698,25 +826,41 @@
     });
 
     // Chart
-    window.renderChart = function() {
+    window.renderChart = function () {
+      const wrap = document.querySelector('.chart-container');
       const ctx = document.getElementById('accountChart').getContext('2d');
       if (myChart) myChart.destroy();
       const counts = {};
       state.transactions.forEach(t => { if (t.type === 'expense') { counts[t.account] = (counts[t.account] || 0) + 1; } });
       const labels = Object.keys(counts); const dataValues = Object.values(counts);
-      if (labels.length === 0) { document.querySelector('.chart-container').innerHTML = '<div class="empty" style="height:100%;justify-content:center;">ยังไม่มีข้อมูลรายจ่ายให้แสดงสถิติ</div>'; return; }
+      if (labels.length === 0) {
+        wrap.innerHTML = '<div class="empty" style="height:100%;justify-content:center;">ยังไม่มีข้อมูลรายจ่ายให้แสดงสถิติ</div>';
+        return;
+      }
       myChart = new Chart(ctx, {
         type: 'doughnut',
-        data: { labels: labels, datasets: [{ data: dataValues, backgroundColor: ['#9C7BE0','#FF7FB0','#F0A060','#7be0a8','#6E4FC8'], borderWidth: 0, hoverOffset: 10 }] },
-        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'right', labels: { color: '#f5efe2', font: { family: 'Manrope', size: 13 } } }, tooltip: { callbacks: { label: function(context) { let total = context.dataset.data.reduce((a, b) => a + b, 0); let percentage = Math.round((context.raw / total) * 100) + '%'; return ` ${context.label}: ${context.raw} สลิป (${percentage})`; } } } } }
+        data: { labels: labels, datasets: [{ data: dataValues, backgroundColor: ['#9C7BE0', '#FF7FB0', '#F0A060', '#7be0a8', '#6E4FC8'], borderWidth: 0, hoverOffset: 10 }] },
+        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'right', labels: { color: '#f5efe2', font: { family: 'Manrope', size: 13 } } }, tooltip: { callbacks: { label: function (context) { let total = context.dataset.data.reduce((a, b) => a + b, 0); let percentage = Math.round((context.raw / total) * 100) + '%'; return ` ${context.label}: ${context.raw} สลิป (${percentage})`; } } } } }
       });
     };
 
-    // Utils
-    window.fmt = n => n.toLocaleString('th-TH',{maximumFractionDigits:2}) + ' ฿';
-    window.esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    /* ============================================================
+       LIST EVENT DELEGATION (แทน onclick inline)
+    ============================================================ */
+    document.getElementById('txList').addEventListener('click', (e) => {
+      const dl = e.target.closest('.dl-slip');
+      if (dl) { window.downloadSlip(dl.dataset.slip, dl.dataset.id); return; }
 
-    // Slip & OCR
+      const del = e.target.closest('.del-btn');
+      if (del) { window.deleteTx(del.dataset.id); return; }
+
+      const icon = e.target.closest('.tx-icon.clickable');
+      if (icon) { window.openLightbox(icon.dataset.slip); return; }
+    });
+
+    /* ============================================================
+       SLIP & OCR
+    ============================================================ */
     window.currentSlipData = null;
     const slipInput = document.getElementById('slipInput');
     const slipPreview = document.getElementById('slipPreview');
@@ -727,28 +871,30 @@
     const ocrBtn = document.getElementById('ocrBtn');
     const ocrStatus = document.getElementById('ocrStatus');
 
-    window.resetSlip = function(){
-      window.currentSlipData = null; slipPreview.classList.remove('show'); slipImg.src = '';
+    window.resetSlip = function () {
+      window.currentSlipData = null;
+      slipPreview.classList.remove('show'); slipImg.src = '';
       slipInput.value = ''; slipHint.textContent = 'ยังไม่ได้แนบรูป';
-      ocrBtn.classList.remove('show'); ocrStatus.classList.remove('show', 'ok', 'err'); ocrStatus.innerHTML = '';
+      ocrBtn.classList.remove('show');
+      ocrStatus.classList.remove('show', 'ok', 'err'); ocrStatus.innerHTML = '';
       downloadSlipBtn.style.display = 'none';
     };
 
-    slipInput.addEventListener('change', function(e){
+    slipInput.addEventListener('change', function (e) {
       const file = e.target.files[0];
       if (!file) return;
       if (file.size > 3 * 1024 * 1024) { alert('รูปใหญ่เกิน 3MB'); window.resetSlip(); return; }
       const reader = new FileReader();
-      reader.onload = function(ev){
+      reader.onload = function (ev) {
         const img = new Image();
-        img.onload = function(){
+        img.onload = function () {
           const maxW = 800, maxH = 1200; let w = img.width, h = img.height;
-          if (w > maxW || h > maxH){ const r = Math.min(maxW/w, maxH/h); w = Math.round(w*r); h = Math.round(h*r); }
+          if (w > maxW || h > maxH) { const r = Math.min(maxW / w, maxH / h); w = Math.round(w * r); h = Math.round(h * r); }
           const cv = document.createElement('canvas'); cv.width = w; cv.height = h;
           const ctx = cv.getContext('2d'); ctx.drawImage(img, 0, 0, w, h);
           window.currentSlipData = cv.toDataURL('image/jpeg', 0.7);
           slipImg.src = window.currentSlipData; slipPreview.classList.add('show');
-          slipHint.textContent = 'แนบแล้ว · ' + (file.size/1024).toFixed(0) + ' KB'; ocrBtn.classList.add('show');
+          slipHint.textContent = 'แนบแล้ว · ' + (file.size / 1024).toFixed(0) + ' KB'; ocrBtn.classList.add('show');
           downloadSlipBtn.style.display = 'flex';
         };
         img.src = ev.target.result;
@@ -761,8 +907,8 @@
       const link = document.createElement('a'); link.href = base64Data; link.download = filename;
       document.body.appendChild(link); link.click(); document.body.removeChild(link);
     }
-    downloadSlipBtn.addEventListener('click', () => { if(window.currentSlipData) triggerDownload(window.currentSlipData, `slip_${Date.now()}.jpg`); });
-    window.downloadSlip = function(base64Data, id) { triggerDownload(base64Data, `slip_${id}.jpg`); };
+    downloadSlipBtn.addEventListener('click', () => { if (window.currentSlipData) triggerDownload(window.currentSlipData, 'slip_' + Date.now() + '.jpg'); });
+    window.downloadSlip = function (base64Data, id) { triggerDownload(base64Data, 'slip_' + id + '.jpg'); };
 
     let ocrWorker = null;
     ocrBtn.addEventListener('click', async () => {
@@ -774,19 +920,19 @@
         const { data } = await ocrWorker.recognize(window.currentSlipData);
         const text = data.text || ''; const lowerText = text.toLowerCase();
         const result = extractAmount(text);
-        
+
         let detectedAccount = 'ธนาคาร';
-        if (lowerText.includes('truemoney') || lowerText.includes('ทรูมันนี่') || lowerText.includes('wallet')) detectedAccount = 'TrueMoney';
-        else if (lowerText.includes('promptpay') || lowerText.includes('พร้อมเพย์')) detectedAccount = 'พร้อมเพย์';
-        else if (lowerText.includes('kbank') || lowerText.includes('กสิกร')) detectedAccount = 'ธนาคาร';
-        else if (lowerText.includes('scb') || lowerText.includes('ไทยพาณิชย์')) detectedAccount = 'ธนาคาร';
-        else if (lowerText.includes('krungthai') || lowerText.includes('กรุงไทย')) detectedAccount = 'ธนาคาร';
-        else if (lowerText.includes('bbl') || lowerText.includes('กรุงเทพ')) detectedAccount = 'ธนาคาร';
+        if (lowerText.indexOf('truemoney') !== -1 || lowerText.indexOf('ทรูมันนี่') !== -1 || lowerText.indexOf('wallet') !== -1) detectedAccount = 'TrueMoney';
+        else if (lowerText.indexOf('promptpay') !== -1 || lowerText.indexOf('พร้อมเพย์') !== -1) detectedAccount = 'พร้อมเพย์';
+        else if (lowerText.indexOf('kbank') !== -1 || lowerText.indexOf('กสิกร') !== -1) detectedAccount = 'ธนาคาร';
+        else if (lowerText.indexOf('scb') !== -1 || lowerText.indexOf('ไทยพาณิชย์') !== -1) detectedAccount = 'ธนาคาร';
+        else if (lowerText.indexOf('krungthai') !== -1 || lowerText.indexOf('กรุงไทย') !== -1) detectedAccount = 'ธนาคาร';
+        else if (lowerText.indexOf('bbl') !== -1 || lowerText.indexOf('กรุงเทพ') !== -1) detectedAccount = 'ธนาคาร';
 
         let msg = [];
-        if (result) { document.getElementById('amount').value = result.amount; msg.push(`ยอด: ${result.amount.toLocaleString('th-TH')} ฿`); }
-        if (detectedAccount) { document.getElementById('account').value = detectedAccount; msg.push(`ช่องทาง: ${detectedAccount}`); }
-        
+        if (result) { document.getElementById('amount').value = result.amount; msg.push('ยอด: ' + result.amount.toLocaleString('th-TH') + ' ฿'); }
+        if (detectedAccount) { document.getElementById('account').value = detectedAccount; msg.push('ช่องทาง: ' + detectedAccount); }
+
         if (msg.length > 0) {
           ocrStatus.className = 'ocr-status show ok';
           ocrStatus.innerHTML = '<svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8.5 12.5 2.5 2.5 4.5-5"/></svg><span>AI ตรวจพบ: ' + msg.join(' | ') + '</span>';
@@ -794,39 +940,40 @@
           ocrStatus.className = 'ocr-status show err';
           ocrStatus.innerHTML = '<svg class="ico" viewBox="0 0 24 24"><path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg><span>AI อ่านไม่ออก กรุณากรอกเองครับ</span>';
         }
-      } catch(err){
+      } catch (err) {
+        console.error('[ocr]', err);
         ocrStatus.className = 'ocr-status show err';
         ocrStatus.innerHTML = '<svg class="ico" viewBox="0 0 24 24"><path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg><span>สแกนไม่สำเร็จ</span>';
       } finally { ocrBtn.disabled = false; }
     });
 
-    function extractAmount(text){
+    function extractAmount(text) {
       if (!text) return null;
       const clean = text.replace(/,(?=\d{3})/g, ''); const candidates = []; let m;
       const reBaht = /(\d{1,3}(?:\.\d{1,2})|\d+(?:\.\d{1,2})?)\s*(?:บาท|THB|฿)/gi;
-      while ((m = reBaht.exec(clean)) !== null){ const v = parseFloat(m[1]); if(v>0&&v<1e9) candidates.push({v,score:3}); }
+      while ((m = reBaht.exec(clean)) !== null) { const v = parseFloat(m[1]); if (v > 0 && v < 1e9) candidates.push({ v: v, score: 3 }); }
       const reLabel = /(?:จำนวนเงิน|ยอดเงิน|ยอดโอน|ยอดชำระ|ยอดรวม|รวมทั้งสิ้น|total|amount|paid)\s*[:：]?\s*(\d+(?:\.\d{1,2})?)/gi;
-      while ((m = reLabel.exec(clean)) !== null){ const v = parseFloat(m[1]); if(v>0&&v<1e9) candidates.push({v,score:5}); }
+      while ((m = reLabel.exec(clean)) !== null) { const v = parseFloat(m[1]); if (v > 0 && v < 1e9) candidates.push({ v: v, score: 5 }); }
       const reDec = /\b(\d{2,}(?:\.\d{2}))\b/g;
-      while ((m = reDec.exec(clean)) !== null){ const v = parseFloat(m[1]); if(v>0&&v<1e9) candidates.push({v,score:2}); }
+      while ((m = reDec.exec(clean)) !== null) { const v = parseFloat(m[1]); if (v > 0 && v < 1e9) candidates.push({ v: v, score: 2 }); }
       if (!candidates.length) return null;
-      candidates.sort((a,b) => (b.score - a.score) || (b.v - a.v));
+      candidates.sort((a, b) => (b.score - a.score) || (b.v - a.v));
       return { amount: candidates[0].v };
     }
 
     // Lightbox
     let currentLightboxImg = '';
-    window.openLightbox = function(src){ 
+    window.openLightbox = function (src) {
       currentLightboxImg = src;
-      document.getElementById('lightboxImg').src = src; 
-      document.getElementById('lightbox').classList.add('show'); 
+      document.getElementById('lightboxImg').src = src;
+      document.getElementById('lightbox').classList.add('show');
     };
-    document.getElementById('lightbox').addEventListener('click', function(e){ 
-      if(e.target.id === 'lightbox' || e.target.tagName === 'IMG') this.classList.remove('show'); 
+    document.getElementById('lightbox').addEventListener('click', function (e) {
+      if (e.target.id === 'lightbox' || e.target.tagName === 'IMG') this.classList.remove('show');
     });
     document.getElementById('downloadLbBtn').addEventListener('click', (e) => {
       e.stopPropagation();
-      if (currentLightboxImg) triggerDownload(currentLightboxImg, `slip_lightbox_${Date.now()}.jpg`);
+      if (currentLightboxImg) triggerDownload(currentLightboxImg, 'slip_lightbox_' + Date.now() + '.jpg');
     });
 
     document.getElementById('quickAdd').addEventListener('click', () => {
@@ -842,31 +989,31 @@
      Background FX & Music
      ============================================================ */
   const YT_VIDEO_ID = 'NBWxhdCgNyE'; let ytPlayer = null, ytReady = false;
-  (function loadYT(){ 
-    const tag = document.createElement('script'); tag.src = 'https://www.youtube.com/iframe_api'; 
-    const first = document.getElementsByTagName('script')[0]; first.parentNode.insertBefore(tag, first); 
+  (function loadYT() {
+    const tag = document.createElement('script'); tag.src = 'https://www.youtube.com/iframe_api';
+    const first = document.getElementsByTagName('script')[0]; first.parentNode.insertBefore(tag, first);
   })();
-  window.onYouTubeIframeAPIReady = function(){
-    ytPlayer = new YT.Player('ytPlayer', { 
-      height: '1', width: '1', videoId: YT_VIDEO_ID, 
-      playerVars: { autoplay: 1, mute: 1, loop: 1, playlist: YT_VIDEO_ID, controls: 0, disablekb: 1, fs: 0, modestbranding: 1, playsinline: 1 }, 
-      events: { 
-        onReady: function(e){ 
-          ytReady = true; 
+  window.onYouTubeIframeAPIReady = function () {
+    ytPlayer = new YT.Player('ytPlayer', {
+      height: '1', width: '1', videoId: YT_VIDEO_ID,
+      playerVars: { autoplay: 1, mute: 1, loop: 1, playlist: YT_VIDEO_ID, controls: 0, disablekb: 1, fs: 0, modestbranding: 1, playsinline: 1 },
+      events: {
+        onReady: function (e) {
+          ytReady = true;
           e.target.setVolume(15);
-          e.target.mute(); 
-          if(document.getElementById('ui').classList.contains('on')) { e.target.playVideo(); }
-        }, 
-        onStateChange: function(e){ if (e.data === YT.PlayerState.ENDED) e.target.playVideo(); } 
-      } 
+          e.target.mute();
+          if (document.getElementById('ui').classList.contains('on')) { e.target.playVideo(); }
+        },
+        onStateChange: function (e) { if (e.data === YT.PlayerState.ENDED) e.target.playVideo(); }
+      }
     });
   };
 
   const musicBtn = document.getElementById('musicBtn');
-  musicBtn.addEventListener('click', function(){
+  musicBtn.addEventListener('click', function () {
     const isMuted = this.classList.contains('muted');
     if (!ytReady) { setTimeout(() => this.click(), 500); return; }
-    
+
     if (isMuted) {
       ytPlayer.unMute(); ytPlayer.setVolume(15); ytPlayer.playVideo(); this.classList.remove('muted');
     } else {
@@ -875,30 +1022,30 @@
   });
 
   /* Petals */
-  (function petals(){
+  (function petals() {
     const canvas = document.getElementById('petals'), ctx = canvas.getContext('2d');
     const DPR = Math.min(window.devicePixelRatio || 1, 2); let W, H;
-    const COLORS = [['#c93a7c','#ffc2de'],['#d8466e','#ffd0d9'],['#7c4ad0','#e0cbff'],['#e2804a','#ffdcb4'],['#b0378f','#ffb3e0']];
+    const COLORS = [['#c93a7c', '#ffc2de'], ['#d8466e', '#ffd0d9'], ['#7c4ad0', '#e0cbff'], ['#e2804a', '#ffdcb4'], ['#b0378f', '#ffb3e0']];
     const SPRITES = [], BLURS = [0, 1.5, 4, 8], PETAL_SIZE = 64, PAD = 20;
-    function makePetal(c1, c2){ const size = PETAL_SIZE + PAD*2; const cv = document.createElement('canvas'); cv.width = cv.height = size; const g = cv.getContext('2d'); g.translate(size/2, size/2); g.beginPath(); const s = PETAL_SIZE; g.moveTo(0, -0.5*s); g.bezierCurveTo(0.5*s, -0.35*s, 0.5*s, 0.35*s, 0, 0.5*s); g.bezierCurveTo(-0.5*s, 0.35*s, -0.5*s, -0.35*s, 0, -0.5*s); g.closePath(); const grad = g.createLinearGradient(0, -0.5*s, 0, 0.5*s); grad.addColorStop(0, c1); grad.addColorStop(1, c2); g.fillStyle = grad; g.fill(); return cv; }
-    COLORS.forEach(([c1,c2]) => { const base = makePetal(c1,c2); BLURS.forEach(b => { const cv = document.createElement('canvas'); cv.width = cv.height = base.width; const g = cv.getContext('2d'); if (b > 0) g.filter = `blur(${b}px)`; g.drawImage(base, 0, 0); SPRITES.push(cv); }); });
+    function makePetal(c1, c2) { const size = PETAL_SIZE + PAD * 2; const cv = document.createElement('canvas'); cv.width = cv.height = size; const g = cv.getContext('2d'); g.translate(size / 2, size / 2); g.beginPath(); const s = PETAL_SIZE; g.moveTo(0, -0.5 * s); g.bezierCurveTo(0.5 * s, -0.35 * s, 0.5 * s, 0.35 * s, 0, 0.5 * s); g.bezierCurveTo(-0.5 * s, 0.35 * s, -0.5 * s, -0.35 * s, 0, -0.5 * s); g.closePath(); const grad = g.createLinearGradient(0, -0.5 * s, 0, 0.5 * s); grad.addColorStop(0, c1); grad.addColorStop(1, c2); g.fillStyle = grad; g.fill(); return cv; }
+    COLORS.forEach(([c1, c2]) => { const base = makePetal(c1, c2); BLURS.forEach(b => { const cv = document.createElement('canvas'); cv.width = cv.height = base.width; const g = cv.getContext('2d'); if (b > 0) g.filter = `blur(${b}px)`; g.drawImage(base, 0, 0); SPRITES.push(cv); }); });
     let petals = []; const pointer = { x: .5, y: .5, tx: .5, ty: .5 }; let layerAlpha = 0;
-    function resize(){ W = window.innerWidth; H = window.innerHeight; canvas.width = W * DPR; canvas.height = H * DPR; canvas.style.width = W+'px'; canvas.style.height = H+'px'; ctx.setTransform(DPR,0,0,DPR,0,0); const count = Math.max(30, Math.min(80, Math.floor(W*H/18000))); petals = Array.from({length: count}, () => spawn(true)); }
-    function spawn(initial){ const z = Math.random(); return { x: Math.random()*W, y: initial ? Math.random()*H : -60 - Math.random()*270, z, size: 9 + z*z*44, vy: 18 + z*46 + Math.random()*10, swayAmp: 14 + Math.random()*30, swayFreq: 0.5 + Math.random()*0.9, swayPhase: Math.random()*Math.PI*2, spin: (Math.random()-0.5)*1.6, angle: Math.random()*Math.PI*2, flipSpeed: 1.2 + Math.random()*2.2, flipPhase: Math.random()*Math.PI*2, colorIdx: Math.floor(Math.random()*COLORS.length) }; }
-    function blurIdx(z){ if (z > .88) return 3; if (z > .72) return 2; if (z < .12) return 1; return 0; }
+    function resize() { W = window.innerWidth; H = window.innerHeight; canvas.width = W * DPR; canvas.height = H * DPR; canvas.style.width = W + 'px'; canvas.style.height = H + 'px'; ctx.setTransform(DPR, 0, 0, DPR, 0, 0); const count = Math.max(30, Math.min(80, Math.floor(W * H / 18000))); petals = Array.from({ length: count }, () => spawn(true)); }
+    function spawn(initial) { const z = Math.random(); return { x: Math.random() * W, y: initial ? Math.random() * H : -60 - Math.random() * 270, z, size: 9 + z * z * 44, vy: 18 + z * 46 + Math.random() * 10, swayAmp: 14 + Math.random() * 30, swayFreq: 0.5 + Math.random() * 0.9, swayPhase: Math.random() * Math.PI * 2, spin: (Math.random() - 0.5) * 1.6, angle: Math.random() * Math.PI * 2, flipSpeed: 1.2 + Math.random() * 2.2, flipPhase: Math.random() * Math.PI * 2, colorIdx: Math.floor(Math.random() * COLORS.length) }; }
+    function blurIdx(z) { if (z > .88) return 3; if (z > .72) return 2; if (z < .12) return 1; return 0; }
     let last = performance.now();
-    function frame(now){
+    function frame(now) {
       const dt = Math.min((now - last) / 1000, 0.05); last = now;
-      pointer.x += (pointer.tx - pointer.x) * Math.min(1, dt*3); pointer.y += (pointer.ty - pointer.y) * Math.min(1, dt*3); layerAlpha += (1 - layerAlpha) * Math.min(1, dt*1.2);
+      pointer.x += (pointer.tx - pointer.x) * Math.min(1, dt * 3); pointer.y += (pointer.ty - pointer.y) * Math.min(1, dt * 3); layerAlpha += (1 - layerAlpha) * Math.min(1, dt * 1.2);
       ctx.clearRect(0, 0, W, H);
-      for (const p of petals){
+      for (const p of petals) {
         const px = -(pointer.x - .5) * 60 * (.2 + p.z); const py = -(pointer.y - .5) * 34 * (.2 + p.z);
         p.swayPhase += p.swayFreq * dt; p.angle += p.spin * dt; p.flipPhase += p.flipSpeed * dt; p.x += Math.cos(p.swayPhase) * p.swayAmp * dt; p.y += p.vy * dt;
-        if (p.y > H + 40 || p.x < -80 || p.x > W + 80){ Object.assign(p, spawn(false)); continue; }
-        const flip = Math.abs(Math.cos(p.flipPhase)); const scaleX = 0.25 + 0.75 * flip; const alpha = (0.6 + p.z*.4) * (0.55 + 0.45*flip) * layerAlpha; if (alpha < 0.02) continue;
-        const sprite = SPRITES[p.colorIdx*4 + blurIdx(p.z)]; const s = p.size;
+        if (p.y > H + 40 || p.x < -80 || p.x > W + 80) { Object.assign(p, spawn(false)); continue; }
+        const flip = Math.abs(Math.cos(p.flipPhase)); const scaleX = 0.25 + 0.75 * flip; const alpha = (0.6 + p.z * .4) * (0.55 + 0.45 * flip) * layerAlpha; if (alpha < 0.02) continue;
+        const sprite = SPRITES[p.colorIdx * 4 + blurIdx(p.z)]; const s = p.size;
         ctx.save(); ctx.globalAlpha = alpha; ctx.translate(p.x + px, p.y + py); ctx.rotate(p.angle); ctx.scale(scaleX, 1);
-        ctx.drawImage(sprite, -s/2 - PAD/2, -s/2 - PAD/2, (sprite.width / PETAL_SIZE) * s, (sprite.height / PETAL_SIZE) * s); ctx.restore();
+        ctx.drawImage(sprite, -s / 2 - PAD / 2, -s / 2 - PAD / 2, (sprite.width / PETAL_SIZE) * s, (sprite.height / PETAL_SIZE) * s); ctx.restore();
       }
       requestAnimationFrame(frame);
     }
@@ -906,29 +1053,29 @@
   })();
 
   /* Canopy */
-  (function canopy(){
+  (function canopy() {
     const container = document.querySelector('.js-canvas-container'); const canvas = document.createElement('canvas'); canvas.style.cssText = 'display:block;width:100%;height:100%;transform:scaleY(-1);'; container.appendChild(canvas);
     const ctx = canvas.getContext('2d'); const DPR = Math.min(window.devicePixelRatio || 1, 2); let W, H;
-    const PALETTE = { lilac: ['#9C7BE0','#DCC8FF'], violet: ['#6E4FC8','#9C7BE0'], rose: ['#D8466E','#FF7FB0'], pink: ['#FF7FB0','#FFC2DE'], peach: ['#F0A060','#FFD8A8'], wine: ['#762648','#4E2860'], bronze: ['#703E28','#4E2860'], plum: ['#4E2860','#762648'], spark: ['#FFC48C','#FFC48C'] };
+    const PALETTE = { lilac: ['#9C7BE0', '#DCC8FF'], violet: ['#6E4FC8', '#9C7BE0'], rose: ['#D8466E', '#FF7FB0'], pink: ['#FF7FB0', '#FFC2DE'], peach: ['#F0A060', '#FFD8A8'], wine: ['#762648', '#4E2860'], bronze: ['#703E28', '#4E2860'], plum: ['#4E2860', '#762648'], spark: ['#FFC48C', '#FFC48C'] };
     const KEYS = Object.keys(PALETTE); let points = []; const mouse = { x: .5, y: .5, ax: .5, ay: .5 };
-    function makePoints(){ const count = Math.floor(Math.min(1400, Math.max(500, W*H/1400))); points = []; for (let i = 0; i < count; i++){ let x, y, tries = 0; do { x = Math.random(); y = Math.random() * 0.65; tries++; } while (tries < 5 && x > 0.32 && x < 0.68 && y < 0.35); const key = KEYS[Math.floor(Math.random()*KEYS.length)]; const [c1,c2] = PALETTE[key]; const isLeaf = key === 'wine' || key === 'bronze' || key === 'plum'; const isSpark = key === 'spark'; const size = isLeaf ? (2 + Math.random()*4) : isSpark ? (1.2 + Math.random()*1.8) : (3 + Math.random()*7); points.push({ x, y, baseX: x, baseY: y, size, c1, c2, isLeaf, isSpark, phase: Math.random()*Math.PI*2, freq: 0.3 + Math.random()*1.2, sway: isLeaf ? 6 + Math.random()*10 : 3 + Math.random()*8, bright: Math.random()*0.5 + 0.5 }); } }
-    function resize(){ W = window.innerWidth; H = window.innerHeight; canvas.width = W * DPR; canvas.height = H * DPR; ctx.setTransform(DPR,0,0,DPR,0,0); makePoints(); }
+    function makePoints() { const count = Math.floor(Math.min(1400, Math.max(500, W * H / 1400))); points = []; for (let i = 0; i < count; i++) { let x, y, tries = 0; do { x = Math.random(); y = Math.random() * 0.65; tries++; } while (tries < 5 && x > 0.32 && x < 0.68 && y < 0.35); const key = KEYS[Math.floor(Math.random() * KEYS.length)]; const [c1, c2] = PALETTE[key]; const isLeaf = key === 'wine' || key === 'bronze' || key === 'plum'; const isSpark = key === 'spark'; const size = isLeaf ? (2 + Math.random() * 4) : isSpark ? (1.2 + Math.random() * 1.8) : (3 + Math.random() * 7); points.push({ x, y, baseX: x, baseY: y, size, c1, c2, isLeaf, isSpark, phase: Math.random() * Math.PI * 2, freq: 0.3 + Math.random() * 1.2, sway: isLeaf ? 6 + Math.random() * 10 : 3 + Math.random() * 8, bright: Math.random() * 0.5 + 0.5 }); } }
+    function resize() { W = window.innerWidth; H = window.innerHeight; canvas.width = W * DPR; canvas.height = H * DPR; ctx.setTransform(DPR, 0, 0, DPR, 0, 0); makePoints(); }
     let last = performance.now(), t = 0;
-    function frame(now){
-      const dt = Math.min((now - last)/1000, 0.05); last = now; t += dt;
-      mouse.ax += (mouse.x - mouse.ax) * Math.min(1, dt*4); mouse.ay += (mouse.y - mouse.ay) * Math.min(1, dt*4);
+    function frame(now) {
+      const dt = Math.min((now - last) / 1000, 0.05); last = now; t += dt;
+      mouse.ax += (mouse.x - mouse.ax) * Math.min(1, dt * 4); mouse.ay += (mouse.y - mouse.ay) * Math.min(1, dt * 4);
       ctx.clearRect(0, 0, W, H); const mx = mouse.ax * W, my = mouse.ay * H, pushR = 140, pushR2 = pushR * pushR;
-      for (const p of points){
-        const swayX = Math.sin(t*p.freq + p.phase) * p.sway; const swayY = Math.cos(t*p.freq*0.7 + p.phase) * p.sway * 0.4; let x = p.baseX * W + swayX, y = p.baseY * H + swayY;
-        const dx = x - mx, dy = y - my; const d2 = dx*dx + dy*dy; let touch = 0;
-        if (d2 < pushR2){ const d = Math.sqrt(d2) || 1; const f = 1 - d/pushR; const push = f * f * 46; x += (dx/d) * push; y += (dy/d) * push; touch = f; }
+      for (const p of points) {
+        const swayX = Math.sin(t * p.freq + p.phase) * p.sway; const swayY = Math.cos(t * p.freq * 0.7 + p.phase) * p.sway * 0.4; let x = p.baseX * W + swayX, y = p.baseY * H + swayY;
+        const dx = x - mx, dy = y - my; const d2 = dx * dx + dy * dy; let touch = 0;
+        if (d2 < pushR2) { const d = Math.sqrt(d2) || 1; const f = 1 - d / pushR; const push = f * f * 46; x += (dx / d) * push; y += (dy / d) * push; touch = f; }
         let alpha = p.bright * (1 + touch * 3); const size = p.size * (1 + touch * 1.5); const rad = size * 2.2;
-        const grad = ctx.createRadialGradient(x, y, 0, x, y, rad); grad.addColorStop(0, hexA(p.c2, Math.min(1, alpha))); grad.addColorStop(0.45, hexA(p.c1, Math.min(1, alpha*0.6))); grad.addColorStop(1, hexA(p.c1, 0));
-        ctx.fillStyle = grad; ctx.beginPath(); ctx.arc(x, y, rad, 0, Math.PI*2); ctx.fill();
+        const grad = ctx.createRadialGradient(x, y, 0, x, y, rad); grad.addColorStop(0, hexA(p.c2, Math.min(1, alpha))); grad.addColorStop(0.45, hexA(p.c1, Math.min(1, alpha * 0.6))); grad.addColorStop(1, hexA(p.c1, 0));
+        ctx.fillStyle = grad; ctx.beginPath(); ctx.arc(x, y, rad, 0, Math.PI * 2); ctx.fill();
       }
       requestAnimationFrame(frame);
     }
-    function hexA(hex, a){ const n = parseInt(hex.slice(1), 16); return `rgba(${(n>>16)&255},${(n>>8)&255},${n&255},${a})`; }
+    function hexA(hex, a) { const n = parseInt(hex.slice(1), 16); return `rgba(${(n >> 16) & 255},${(n >> 8) & 255},${n & 255},${a})`; }
     window.addEventListener('resize', resize); window.addEventListener('pointermove', e => { mouse.x = e.clientX / W; mouse.y = 1 - e.clientY / H; }); resize(); requestAnimationFrame(frame);
   })();
 
