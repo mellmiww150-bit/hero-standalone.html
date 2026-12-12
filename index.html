@@ -640,6 +640,7 @@
         authModal.classList.add('hidden');
         document.getElementById('ui').classList.add('on');
         
+        // 1. โหลด Webhook
         const settingsRef = doc(db, "settings", "discord");
         const snap = await getDoc(settingsRef);
         if (snap.exists()) {
@@ -661,6 +662,7 @@
           document.getElementById('nav-webhook').style.display = 'none';
         }
 
+        // 2. แจ้งเตือน Login
         if (webhookLogin) {
           const info = await getClientInfo();
           await sendDiscordLog(webhookLogin, [{ 
@@ -672,6 +674,7 @@
           }]);
         }
 
+        // 3. โหลดข้อมูล
         await loadData();
         if(ytPlayer && ytReady) { ytPlayer.mute(); ytPlayer.playVideo(); }
 
@@ -710,16 +713,17 @@
       }
     });
 
-    document.querySelectorAll('.nav-link').forEach(link => {
-      link.addEventListener('click', (e) => {
-        e.preventDefault();
-        document.querySelectorAll('.nav-link').forEach(l => l.classList.remove('active'));
-        document.querySelectorAll('.view-section').forEach(v => v.classList.remove('active'));
-        e.target.classList.add('active');
-        document.getElementById(e.target.dataset.target).classList.add('active');
-        if (e.target.dataset.target === 'view-stats') renderChart();
-      });
-    });
+    // --- FIX: Tab Navigation ---
+    window.switchTab = function(targetId, el) {
+      document.querySelectorAll('.nav-link').forEach(l => l.classList.remove('active'));
+      document.querySelectorAll('.view-section').forEach(v => v.classList.remove('active'));
+      el.classList.add('active');
+      document.getElementById(targetId).classList.add('active');
+      
+      if (targetId === 'view-stats') {
+        renderChart();
+      }
+    };
 
     async function loadData() {
       if (!currentUser) return;
