@@ -22,24 +22,20 @@
   .ui.on{opacity:1;}
   .ui a, .ui button, .ui input, .ui select, .ui label{pointer-events:auto;}
 
-  /* Auth Modal */
+  /* Auth Modal (Google Login) */
   .auth-modal{position:fixed;inset:0;z-index:20;background:rgba(0,0,0,.85);backdrop-filter:blur(12px);display:flex;align-items:center;justify-content:center;padding:20px;transition:opacity .3s;}
   .auth-modal.hidden{opacity:0;pointer-events:none;}
-  .auth-box{background:rgba(30,23,45,.85);border:1px solid rgba(156,123,224,.25);border-radius:28px;padding:40px 32px;width:100%;max-width:420px;box-shadow:0 30px 80px rgba(0,0,0,.7), inset 0 1px 0 rgba(255,255,255,.05);position:relative;overflow:hidden;}
+  .auth-box{background:rgba(30,23,45,.85);border:1px solid rgba(156,123,224,.25);border-radius:28px;padding:40px 32px;width:100%;max-width:400px;box-shadow:0 30px 80px rgba(0,0,0,.7), inset 0 1px 0 rgba(255,255,255,.05);position:relative;overflow:hidden;text-align:center;}
   .auth-box::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,var(--lilac),transparent);opacity:.8;}
-  .auth-box h2{font-family:'Antonio',sans-serif;font-size:36px;margin-bottom:6px;text-align:center;letter-spacing:.02em;}
-  .auth-sub{text-align:center;font-size:13px;color:rgba(245,239,226,.5);margin-bottom:24px;letter-spacing:.05em;}
-  .auth-input-group{position:relative;margin-bottom:14px;}
-  .auth-input-group svg{position:absolute;left:16px;top:50%;transform:translateY(-50%);width:18px;height:18px;stroke:rgba(245,239,226,.4);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;pointer-events:none;}
-  .auth-input-group input{width:100%;padding:15px 16px 15px 48px;font-size:15px;background:rgba(0,0,0,.4) !important;border:1.5px solid rgba(245,239,226,.12);border-radius:14px;color:var(--cream) !important;outline:none;transition:.3s;}
-  .auth-input-group input:focus{border-color:var(--lilac);background:rgba(0,0,0,.6) !important;box-shadow:0 0 0 4px rgba(156,123,224,.15);}
-  .auth-input-group input::placeholder{color:rgba(245,239,226,.3);}
-  .auth-msg{font-size:13px;text-align:center;margin:12px 0;min-height:20px;font-weight:500;line-height:1.4;}
-  .auth-msg.err{color:#ffb3c8;}
-  .auth-msg.ok{color:#7be0a8;}
-  .auth-toggle{text-align:center;margin-top:20px;font-size:13px;color:rgba(245,239,226,.5);}
-  .auth-toggle button{background:none;border:none;color:var(--lilac);font-weight:600;cursor:pointer;font-family:inherit;font-size:13px;padding:4px 8px;border-radius:6px;transition:.2s;}
-  .auth-toggle button:hover{background:rgba(156,123,224,.15);text-decoration:underline;}
+  .auth-box h2{font-family:'Antonio',sans-serif;font-size:36px;margin-bottom:6px;letter-spacing:.02em;}
+  .auth-sub{font-size:13px;color:rgba(245,239,226,.5);margin-bottom:30px;letter-spacing:.05em;}
+  
+  .btn-google{display:flex;align-items:center;justify-content:center;gap:12px;width:100%;padding:14px;background:var(--cream);color:var(--dark);border:none;border-radius:14px;font-size:16px;font-weight:600;font-family:inherit;cursor:pointer;transition:.3s;box-shadow:0 4px 15px rgba(0,0,0,.2);}
+  .btn-google:hover{transform:translateY(-2px);box-shadow:0 8px 25px rgba(255,255,255,.15);}
+  .btn-google:disabled{opacity:.7;cursor:wait;transform:none;}
+  .btn-google svg{width:22px;height:22px;}
+  
+  .auth-msg{font-size:13px;margin-top:16px;min-height:20px;font-weight:500;color:#ffb3c8;}
 
   /* Header / Nav */
   header{position:absolute;top:0;left:0;right:0;display:flex;justify-content:space-between;align-items:center;padding:calc(24*var(--u)) calc(44*var(--u)) 0;}
@@ -266,29 +262,23 @@
 <canvas id="petals" aria-hidden="true"></canvas>
 <div id="ytHolder"><div id="ytPlayer"></div></div>
 
-<!-- Auth Modal -->
+<!-- Auth Modal (Google Login) -->
 <div class="auth-modal" id="authModal">
   <div class="auth-box">
-    <h2 id="authTitle">Log in</h2>
-    <div class="auth-sub" id="authSub">Welcome back to PROJ3CTX</div>
+    <h2>PROJ3CTX</h2>
+    <div class="auth-sub">Sign in to manage your money</div>
     
-    <div class="auth-input-group">
-      <svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>
-      <input type="email" id="authEmail" placeholder="อีเมล (Email)" required>
-    </div>
+    <button class="btn-google" id="googleBtn">
+      <svg viewBox="0 0 48 48">
+        <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/>
+        <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/>
+        <path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/>
+        <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/>
+      </svg>
+      Continue with Google
+    </button>
     
-    <div class="auth-input-group">
-      <svg viewBox="0 0 24 24"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 1 1 8 0v4"/></svg>
-      <input type="password" id="authPassword" placeholder="รหัสผ่าน (6 ตัวอักษรขึ้นไป)" required minlength="6">
-    </div>
-
-    <button class="submit" id="authSubmitBtn" style="width:100%;margin-top:6px;">เข้าสู่ระบบ</button>
     <div class="auth-msg" id="authMsg"></div>
-    
-    <div class="auth-toggle">
-      <span id="authToggleText">ยังไม่มีบัญชี?</span>
-      <button id="authToggleBtn" type="button">สมัครสมาชิก</button>
-    </div>
   </div>
 </div>
 
@@ -433,7 +423,7 @@
 <!-- Firebase SDK (Module) -->
 <script type="module">
   import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
-  import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, onAuthStateChanged, sendEmailVerification } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
+  import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
   import { getFirestore, collection, addDoc, query, where, orderBy, getDocs, deleteDoc, doc, setDoc, getDoc, updateDoc } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
 
   const firebaseConfig = {
@@ -451,7 +441,7 @@
 
   window.firebaseAuth = auth;
   window.firebaseDb = db;
-  window.firebaseAuthFns = { createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, onAuthStateChanged, sendEmailVerification };
+  window.firebaseAuthFns = { GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged };
   window.firebaseDbFns = { collection, addDoc, query, where, orderBy, getDocs, deleteDoc, doc, setDoc, getDoc, updateDoc };
 
   window.dispatchEvent(new Event('firebaseReady'));
@@ -461,82 +451,51 @@
   window.addEventListener('firebaseReady', () => {
     const auth = window.firebaseAuth;
     const db = window.firebaseDb;
-    const { createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, onAuthStateChanged, sendEmailVerification } = window.firebaseAuthFns;
+    const { GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } = window.firebaseAuthFns;
     const { collection, addDoc, query, where, orderBy, getDocs, deleteDoc, doc, setDoc, getDoc, updateDoc } = window.firebaseDbFns;
 
     let currentUser = null;
     let state = { transactions: [], goal: null };
-    let isRegisterMode = false;
     let myChart = null;
 
     const authModal = document.getElementById('authModal');
-    const authTitle = document.getElementById('authTitle');
-    const authSub = document.getElementById('authSub');
-    const authEmail = document.getElementById('authEmail');
-    const authPassword = document.getElementById('authPassword');
-    const authSubmitBtn = document.getElementById('authSubmitBtn');
+    const googleBtn = document.getElementById('googleBtn');
     const authMsg = document.getElementById('authMsg');
-    const authToggleBtn = document.getElementById('authToggleBtn');
-    const authToggleText = document.getElementById('authToggleText');
 
-    authToggleBtn.addEventListener('click', () => {
-      isRegisterMode = !isRegisterMode;
-      if (isRegisterMode) {
-        authTitle.textContent = 'Sign up'; authSub.textContent = 'Create your PROJ3CTX account';
-        authSubmitBtn.textContent = 'สมัครสมาชิก'; authToggleText.textContent = 'มีบัญชีอยู่แล้ว?'; authToggleBtn.textContent = 'เข้าสู่ระบบ';
-      } else {
-        authTitle.textContent = 'Log in'; authSub.textContent = 'Welcome back to PROJ3CTX';
-        authSubmitBtn.textContent = 'เข้าสู่ระบบ'; authToggleText.textContent = 'ยังไม่มีบัญชี?'; authToggleBtn.textContent = 'สมัครสมาชิก';
-      }
-      authMsg.textContent = ''; authMsg.className = 'auth-msg';
-    });
-
-    authSubmitBtn.addEventListener('click', async () => {
-      const email = authEmail.value.trim(); const password = authPassword.value;
-      if (!email || password.length < 6) { authMsg.textContent = 'กรุณากรอกอีเมลและรหัสผ่าน (6 ตัวอักษรขึ้นไป)'; authMsg.className = 'auth-msg err'; return; }
-      
-      authSubmitBtn.disabled = true; const originalText = authSubmitBtn.textContent; authSubmitBtn.textContent = 'กำลังดำเนินการ...'; authMsg.textContent = ''; authMsg.className = 'auth-msg';
+    // Google Login Logic
+    googleBtn.addEventListener('click', async () => {
+      const provider = new GoogleAuthProvider();
+      googleBtn.disabled = true;
+      googleBtn.innerHTML = 'Signing in...';
+      authMsg.textContent = '';
       
       try {
-        if (isRegisterMode) {
-          const userCredential = await createUserWithEmailAndPassword(auth, email, password);
-          if (userCredential.user) {
-            await sendEmailVerification(userCredential.user);
-            authEmail.value = ''; authPassword.value = '';
-            authMsg.textContent = 'สมัครสำเร็จ! กรุณาเช็คอีเมลเพื่อกดยืนยัน (ถ้าไม่เจอให้ดูใน Junk/Spam) แล้วค่อยกลับมาเข้าสู่ระบบ';
-            authMsg.className = 'auth-msg ok';
-            setTimeout(() => { if(isRegisterMode) authToggleBtn.click(); }, 4000);
-          }
-        } else {
-          const userCredential = await signInWithEmailAndPassword(auth, email, password);
-          if (!userCredential.user.emailVerified) {
-            await signOut(auth); // บังคับ Logout ถ้ายังไม่ยืนยันอีเมล
-            throw new Error('คุณยังไม่ได้ยืนยันอีเมล กรุณาคลิกลิงก์ในอีเมลก่อนเข้าสู่ระบบครับ');
-          }
-        }
+        await signInWithPopup(auth, provider);
+        // onAuthStateChanged จะจัดการเปลี่ยนหน้าให้เอง
       } catch (error) {
-        let errMsg = error.message;
-        if (error.code === 'auth/email-already-in-use') errMsg = 'อีเมลนี้ถูกใช้งานแล้ว';
-        if (error.code === 'auth/invalid-credential') errMsg = 'อีเมลหรือรหัสผ่านไม่ถูกต้อง';
-        if (error.code === 'auth/too-many-requests') errMsg = 'พยายามเข้าสู่ระบบบ่อยเกินไป กรุณารอสักครู่';
-        authMsg.textContent = errMsg; authMsg.className = 'auth-msg err';
-      } 
-      finally { authSubmitBtn.disabled = false; authSubmitBtn.textContent = originalText; }
+        googleBtn.disabled = false;
+        googleBtn.innerHTML = '<svg viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg> Continue with Google';
+        authMsg.textContent = error.message;
+      }
     });
-    
-    authPassword.addEventListener('keypress', (e) => { if(e.key === 'Enter') authSubmitBtn.click(); });
 
+    // Logout
     document.getElementById('logoutBtn').addEventListener('click', () => { signOut(auth); });
 
+    // ตรวจสอบสถานะการล็อกอิน
     onAuthStateChanged(auth, (user) => {
-      if (user && user.emailVerified) {
-        currentUser = user; authModal.classList.add('hidden'); document.getElementById('ui').classList.add('on'); loadData();
+      if (user) {
+        currentUser = user;
+        authModal.classList.add('hidden');
+        document.getElementById('ui').classList.add('on');
+        loadData();
         if(ytPlayer && ytReady) { ytPlayer.mute(); ytPlayer.playVideo(); }
-      } else if (user && !user.emailVerified) {
-        signOut(auth);
-        authModal.classList.remove('hidden'); document.getElementById('ui').classList.remove('on');
       } else {
-        currentUser = null; authModal.classList.remove('hidden'); document.getElementById('ui').classList.remove('on');
+        currentUser = null;
+        authModal.classList.remove('hidden');
+        document.getElementById('ui').classList.remove('on');
+        googleBtn.disabled = false;
+        googleBtn.innerHTML = '<svg viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg> Continue with Google';
       }
     });
 
