@@ -14,6 +14,12 @@
   :root{--cream:#f5efe2;--dark:#151510;--lilac:#9C7BE0;--violet:#6E4FC8;--rose:#D8466E;--pink:#FF7FB0;--peach:#F0A060;--u: min(calc(100vw/1600), calc(100vh/900));}
   *{box-sizing:border-box;margin:0;padding:0;}
   html,body{height:100%;overflow:hidden;background:#000;font-family:'Manrope',sans-serif;-webkit-font-smoothing:antialiased;color:var(--cream);}
+  
+  /* เปลี่ยน Overflow ของ body เป็น auto บนมือถือเพื่อให้ Scroll ได้ */
+  @media (max-width: 820px) {
+    html, body { overflow: auto; }
+  }
+
   #valley{position:fixed;inset:0;z-index:0;background:radial-gradient(circle at 50% 40%,#181224 0%,#0b0a12 55%,#000 100%);}
   #valley canvas{display:block;width:100%;height:100%;}
   #petals{position:fixed;inset:0;z-index:1;pointer-events:none;}
@@ -38,7 +44,7 @@
   .auth-msg{font-size:13px;margin-top:16px;min-height:20px;font-weight:500;color:#ffb3c8;}
 
   /* Header / Nav */
-  header{position:absolute;top:0;left:0;right:0;display:flex;justify-content:space-between;align-items:center;padding:calc(24*var(--u)) calc(44*var(--u)) 0;}
+  header{position:absolute;top:0;left:0;right:0;display:flex;justify-content:space-between;align-items:center;padding:calc(24*var(--u)) calc(44*var(--u)) 0; z-index:10;}
   .logo{font-weight:600;font-size:calc(26*var(--u));letter-spacing:.02em;color:var(--cream);text-decoration:none;}
   .logo b{color:var(--lilac);font-weight:700;}
   nav{display:flex;gap:calc(24*var(--u));align-items:center;}
@@ -176,7 +182,7 @@
   .lb-btn:hover{background:rgba(255,255,255,.2);}
 
   /* ==========================================
-     📱 MOBILE RESPONSIVE (จัดหน้าให้ไม่ทับกัน)
+     📱 MOBILE RESPONSIVE (Scroll & Layout)
      ========================================== */
   @media (max-width: 820px) {
     :root{--u:1px;}
@@ -189,8 +195,8 @@
     .pill{height:34px; padding:0 14px; font-size:11px;}
     .logo{font-size:22px;}
 
-    /* Hero Section - ดันลงมาไม่ให้ทับ Header */
-    .hero{position:relative; top:auto; left:auto; transform:none; width:100%; max-height:none; padding:10px 16px; margin-top:10px;}
+    /* Hero Section - เปลี่ยนจาก absolute เป็น relative เพื่อให้ Scroll ได้ */
+    .hero{position:relative; top:auto; left:auto; transform:none; width:100%; height:auto; max-height:none; padding:10px 16px; margin-top:10px; padding-bottom:100px; overflow-y:visible;}
     
     /* Typography */
     .headline{font-size:clamp(40px,12vw,56px); white-space:normal; line-height:1.1; margin-bottom:4px;}
@@ -242,7 +248,7 @@
     .chart-container { height:250px; padding:10px; }
 
     /* Music Btn */
-    .music-btn{bottom:16px; right:16px; width:44px; height:44px;}
+    .music-btn{bottom:16px; right:16px; width:44px; height:44px; position:fixed;}
     .music-btn svg{width:20px; height:20px;}
     
     /* Loader */
@@ -290,6 +296,8 @@
       <a class="nav-link active" data-target="view-ledger">Ledger</a>
       <a class="nav-link" data-target="view-goal">Goals</a>
       <a class="nav-link" data-target="view-stats">Stats</a>
+      <!-- Admin Menu (ซ่อนไว้ รอ JS เปิด) -->
+      <a class="nav-link" id="nav-webhook" data-target="view-webhook" style="display:none; color:var(--lilac);">Webhook</a>
       <button class="btn-logout" id="logoutBtn">Log out</button>
       <button class="pill" id="quickAdd">
         <svg class="ico" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg> Add
@@ -402,6 +410,22 @@
         </div>
       </div>
     </div>
+
+    <!-- ADMIN WEBHOOK VIEW -->
+    <div id="view-webhook" class="view-section">
+      <h1 class="headline" style="color:var(--rose);">Admin Panel.</h1>
+      <p class="cap">Manage Discord Integration</p>
+      
+      <div class="panel" style="margin-top:20px;">
+        <h2><svg class="ico" viewBox="0 0 24 24" style="color:var(--rose);"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><path d="m22 6-10 7L2 6"/></svg> ตั้งค่า Discord Webhook (สำหรับ Admin)</h2>
+        <div class="form-row">
+          <input type="text" id="webhookUrlInput" placeholder="https://discord.com/api/webhooks/..." style="flex:1;">
+          <button class="submit" id="saveWebhookBtn" style="background:var(--rose);">บันทึก Webhook</button>
+        </div>
+        <div id="webhookStatus" style="font-size:13px; margin-top:10px; color:#7be0a8;"></div>
+        <p style="margin-top:20px; font-size:12px; opacity:.6; line-height:1.6;">* ระบบจะส่งข้อความแจ้งเตือนไปที่ Discord ทุกครั้งที่มีผู้ใช้เข้าสู่ระบบหรือออกจากระบบ (เฉพาะเมื่อแอดมินบันทึก Webhook URL ไว้แล้วเท่านั้น)</p>
+      </div>
+    </div>
   </section>
 
   <!-- Minimalist Music Toggle -->
@@ -457,10 +481,32 @@
     let currentUser = null;
     let state = { transactions: [], goal: null };
     let myChart = null;
+    let globalDiscordWebhook = null; // เก็บ URL Webhook
+
+    const adminEmail = 'mellmiww150@gmail.com'; // อีเมลแอดมิน
 
     const authModal = document.getElementById('authModal');
     const googleBtn = document.getElementById('googleBtn');
     const authMsg = document.getElementById('authMsg');
+
+    // ฟังก์ชันยิง Discord Webhook
+    async function sendDiscordLog(message, color, title) {
+      if (!globalDiscordWebhook) return; // ถ้ายังไม่มี Webhook ให้ข้าม
+      try {
+        await fetch(globalDiscordWebhook, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            embeds: [{
+              title: title,
+              description: message,
+              color: color,
+              timestamp: new Date().toISOString()
+            }]
+          })
+        });
+      } catch (err) { console.error('Discord Webhook error:', err); }
+    }
 
     // Google Login Logic
     googleBtn.addEventListener('click', async () => {
@@ -471,7 +517,6 @@
       
       try {
         await signInWithPopup(auth, provider);
-        // onAuthStateChanged จะจัดการเปลี่ยนหน้าให้เอง
       } catch (error) {
         googleBtn.disabled = false;
         googleBtn.innerHTML = '<svg viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg> Continue with Google';
@@ -480,22 +525,75 @@
     });
 
     // Logout
-    document.getElementById('logoutBtn').addEventListener('click', () => { signOut(auth); });
+    document.getElementById('logoutBtn').addEventListener('click', async () => {
+      if (currentUser) {
+        await sendDiscordLog(`**ผู้ใช้ออกจากระบบ:** ${currentUser.email}`, 0xff7fb0, '🔴 Logout');
+      }
+      signOut(auth);
+    });
 
     // ตรวจสอบสถานะการล็อกอิน
-    onAuthStateChanged(auth, (user) => {
+    onAuthStateChanged(auth, async (user) => {
       if (user) {
         currentUser = user;
         authModal.classList.add('hidden');
         document.getElementById('ui').classList.add('on');
-        loadData();
+        
+        // จัดการ Admin UI
+        if (user.email === adminEmail) {
+          document.getElementById('nav-webhook').style.display = 'block';
+          loadAdminSettings(); // ดึง Webhook URL เก่ามาแสดง
+        } else {
+          document.getElementById('nav-webhook').style.display = 'none';
+        }
+
+        await loadData();
         if(ytPlayer && ytReady) { ytPlayer.mute(); ytPlayer.playVideo(); }
+        
+        // แจ้งเตือน Discord
+        await sendDiscordLog(`**ผู้ใช้เข้าสู่ระบบ:** ${user.email}\n**ชื่อ:** ${user.displayName || 'ไม่ระบุ'}`, 0x7be0a8, '🟢 Login');
+
       } else {
         currentUser = null;
         authModal.classList.remove('hidden');
         document.getElementById('ui').classList.remove('on');
+        document.getElementById('nav-webhook').style.display = 'none';
         googleBtn.disabled = false;
         googleBtn.innerHTML = '<svg viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg> Continue with Google';
+      }
+    });
+
+    // --- Admin Webhook Settings ---
+    async function loadAdminSettings() {
+      const settingsRef = doc(db, "settings", "discord");
+      const snap = await getDoc(settingsRef);
+      if (snap.exists()) {
+        globalDiscordWebhook = snap.data().url;
+        document.getElementById('webhookUrlInput').value = globalDiscordWebhook || '';
+      }
+    }
+
+    document.getElementById('saveWebhookBtn').addEventListener('click', async () => {
+      const url = document.getElementById('webhookUrlInput').value.trim();
+      const statusEl = document.getElementById('webhookStatus');
+      
+      if (!url.startsWith('https://discord.com/api/webhooks/')) {
+        statusEl.style.color = '#ffb3c8';
+        statusEl.textContent = 'URL ไม่ถูกต้อง กรุณาใช้ลิงก์จาก Discord';
+        return;
+      }
+
+      try {
+        await setDoc(doc(db, "settings", "discord"), { url: url });
+        globalDiscordWebhook = url;
+        statusEl.style.color = '#7be0a8';
+        statusEl.textContent = 'บันทึกสำเร็จ! ระบบจะเริ่มแจ้งเตือนทันที';
+        
+        // ทดสอบยิง Webhook
+        await sendDiscordLog('ระบบเชื่อมต่อ Discord สำเร็จ! 🎉', 0x9C7BE0, 'Webhook Connected');
+      } catch (err) {
+        statusEl.style.color = '#ffb3c8';
+        statusEl.textContent = 'เกิดข้อผิดพลาด: ' + err.message;
       }
     });
 
@@ -507,6 +605,7 @@
         document.querySelectorAll('.view-section').forEach(v => v.classList.remove('active'));
         e.target.classList.add('active');
         document.getElementById(e.target.dataset.target).classList.add('active');
+        
         if (e.target.dataset.target === 'view-stats') renderChart();
       });
     });
