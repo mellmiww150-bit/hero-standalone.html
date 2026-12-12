@@ -26,14 +26,11 @@
   #valley canvas{display:block;width:100%;height:100%;}
   #petals{position:fixed;inset:0;z-index:1;pointer-events:none;}
 
-  /* Main App UI */
   .ui{position:fixed;inset:0;z-index:2;pointer-events:none;opacity:0;transition:opacity 1.6s ease;}
   .ui.on{opacity:1;}
   .ui a, .ui button, .ui input, .ui select, .ui label{pointer-events:auto;}
 
-  /* ==========================================
-     AUTH MODAL (อัปเดต UI ใหม่)
-     ========================================== */
+  /* Auth Modal */
   .auth-modal{position:fixed;inset:0;z-index:20;background:rgba(0,0,0,.85);backdrop-filter:blur(12px);display:flex;align-items:center;justify-content:center;padding:20px;transition:opacity .3s;}
   .auth-modal.hidden{opacity:0;pointer-events:none;}
   .auth-box{background:rgba(30,23,45,.85);border:1px solid rgba(156,123,224,.25);border-radius:28px;padding:40px 32px;width:100%;max-width:420px;box-shadow:0 30px 80px rgba(0,0,0,.7), inset 0 1px 0 rgba(255,255,255,.05);position:relative;overflow:hidden;}
@@ -43,8 +40,9 @@
   
   .auth-input-group{position:relative;margin-bottom:14px;}
   .auth-input-group svg{position:absolute;left:16px;top:50%;transform:translateY(-50%);width:18px;height:18px;stroke:rgba(245,239,226,.4);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;pointer-events:none;}
-  .auth-input-group input{width:100%;padding:15px 16px 15px 48px;font-size:15px;background:rgba(0,0,0,.4);border:1.5px solid rgba(245,239,226,.12);border-radius:14px;color:var(--cream);outline:none;transition:.3s;}
-  .auth-input-group input:focus{border-color:var(--lilac);background:rgba(0,0,0,.6);box-shadow:0 0 0 4px rgba(156,123,224,.15);}
+  /* แก้ไขสีพื้นหลังช่อง Input ไม่ให้เป็นสีขาว */
+  .auth-input-group input{width:100%;padding:15px 16px 15px 48px;font-size:15px;background:rgba(0,0,0,.4) !important;border:1.5px solid rgba(245,239,226,.12);border-radius:14px;color:var(--cream) !important;outline:none;transition:.3s;}
+  .auth-input-group input:focus{border-color:var(--lilac);background:rgba(0,0,0,.6) !important;box-shadow:0 0 0 4px rgba(156,123,224,.15);}
   .auth-input-group input::placeholder{color:rgba(245,239,226,.3);}
   
   .auth-msg{font-size:13px;text-align:center;margin:12px 0;min-height:20px;font-weight:500;line-height:1.4;}
@@ -190,7 +188,7 @@
 <canvas id="petals" aria-hidden="true"></canvas>
 <div id="ytHolder"><div id="ytPlayer"></div></div>
 
-<!-- Auth Modal (UI ใหม่) -->
+<!-- Auth Modal -->
 <div class="auth-modal" id="authModal">
   <div class="auth-box">
     <h2 id="authTitle">Log in</h2>
@@ -211,7 +209,7 @@
     
     <div class="auth-toggle">
       <span id="authToggleText">ยังไม่มีบัญชี?</span>
-      <button id="authToggleBtn">สมัครสมาชิก</button>
+      <button id="authToggleBtn" type="button">สมัครสมาชิก</button>
     </div>
   </div>
 </div>
@@ -298,7 +296,8 @@
 /* ============================================================
    1. SUPABASE SETUP & AUTHENTICATION
    ============================================================ */
-const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+// แก้ชื่อตัวแปรไม่ให้ทับกับไลบรารีหลัก
+const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 let currentUser = null;
 let state = { transactions: [], goal: null };
 let isRegisterMode = false;
@@ -353,20 +352,18 @@ async function handleAuth() {
 
   try {
     if (isRegisterMode) {
-      const { data, error } = await supabase.auth.signUp({ email, password });
+      const { data, error } = await supabaseClient.auth.signUp({ email, password });
       if (error) throw error;
       
       authMsg.textContent = 'สมัครสำเร็จ! กรุณาเช็คอีเมลเพื่อยืนยัน หรือเข้าสู่ระบบได้เลย';
       authMsg.className = 'auth-msg ok';
       
       if(!data.session) {
-        // ถ้าต้องยืนยันอีเมล ให้กลับไปหน้า Login
         setTimeout(() => { authToggleBtn.click(); }, 3000);
       }
     } else {
-      const { data, error } = await supabase.auth.signInWithPassword({ email, password });
+      const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password });
       if (error) throw error;
-      // onAuthStateChange จะพาเข้าสู่หน้าหลักเอง
     }
   } catch (error) {
     authMsg.textContent = error.message;
@@ -383,12 +380,12 @@ authEmail.addEventListener('keypress', (e) => { if(e.key === 'Enter') authPasswo
 
 // Logout
 document.getElementById('logoutBtn').addEventListener('click', async () => {
-  await supabase.auth.signOut();
+  await supabaseClient.auth.signOut();
   window.location.reload();
 });
 
-// ตรวจสอบ Session
-supabase.auth.onAuthStateChange((event, session) => {
+// ตรวจสอบ Session (แก้ไขให้ปิดวงเล็บถูกต้อง)
+supabaseClient.auth.onAuthStateChange((event, session) => {
   if (session) {
     currentUser = session.user;
     authModal.classList.add('hidden');
@@ -404,7 +401,7 @@ supabase.auth.onAuthStateChange((event, session) => {
 // Load Data
 async function loadData() {
   if (!currentUser) return;
-  const { data, error } = await supabase.from('transactions').select('*').order('created_at', { ascending: false });
+  const { data, error } = await supabaseClient.from('transactions').select('*').order('created_at', { ascending: false });
   if (error) { console.error('Error loading data:', error); return; }
   
   state.transactions = data.map(t => ({
@@ -528,7 +525,7 @@ document.getElementById('txForm').addEventListener('submit', async e => {
   saveBtn.disabled = true;
   saveBtn.textContent = 'กำลังบันทึก...';
 
-  const { error } = await supabase.from('transactions').insert([{
+  const { error } = await supabaseClient.from('transactions').insert([{
     user_id: currentUser.id, desc_text: desc, amount, type, category,
     slip: currentSlipData, date: new Date().toLocaleString('th-TH',{dateStyle:'short',timeStyle:'short'})
   }]).select();
@@ -542,7 +539,7 @@ document.getElementById('txForm').addEventListener('submit', async e => {
 
 async function deleteTx(id){
   if (!confirm('ลบรายการนี้?')) return;
-  const { error } = await supabase.from('transactions').delete().eq('id', id);
+  const { error } = await supabaseClient.from('transactions').delete().eq('id', id);
   if (error) { alert('ลบไม่สำเร็จ: ' + error.message); return; }
   state.transactions = state.transactions.filter(t => t.id !== id); render();
 }
