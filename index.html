@@ -121,7 +121,7 @@
   .view-section.active{display:block;}
   .chart-container{background:rgba(0,0,0,.2);border-radius:16px;padding:20px;margin-top:16px;height:300px;position:relative;}
 
-  /* Goal Box - หน้าแสดงเป้าหมาย */
+  /* Goal Box */
   .goal-header{text-align:center;margin-bottom:24px;}
   .goal-title{font-family:'Antonio',sans-serif;font-size:calc(42*var(--u));color:var(--lilac);margin-bottom:8px;}
   .goal-stats-grid{display:grid;grid-template-columns:repeat(3, 1fr);gap:16px;margin-bottom:24px;}
@@ -156,79 +156,34 @@
   .tx-cat .ico{width:calc(11*var(--u));height:calc(11*var(--u));}
   .tx-amount{font-weight:700;font-size:calc(15*var(--u));white-space:nowrap;font-family:'Antonio',sans-serif;letter-spacing:.02em;}
   .tx-amount.in{color:#9ff0c4;} .tx-amount.out{color:#ffb3c8;}
-  .del-btn{background:none;border:none;cursor:pointer;padding:calc(6*var(--u));border-radius:calc(8*var(--u));opacity:.45;transition:.2s;color:var(--cream);display:flex;align-items:center;justify-content:center;}
-  .del-btn .ico{width:calc(15*var(--u));height:calc(15*var(--u));} .del-btn:hover{opacity:1;background:rgba(216,70,110,.2);color:#ffb3c8;}
+  .action-btn{background:none;border:none;cursor:pointer;padding:calc(6*var(--u));border-radius:calc(8*var(--u));opacity:.45;transition:.2s;color:var(--cream);display:flex;align-items:center;justify-content:center;}
+  .action-btn .ico{width:calc(16*var(--u));height:calc(16*var(--u));}
+  .action-btn:hover{opacity:1;background:rgba(245,239,226,.1);color:var(--cream);}
+  .del-btn:hover{background:rgba(216,70,110,.2);color:#ffb3c8;}
+
   .empty{text-align:center;opacity:.45;padding:calc(28*var(--u));font-size:calc(13*var(--u));letter-spacing:.05em;display:flex;flex-direction:column;align-items:center;gap:calc(8*var(--u));}
   .empty .ico{width:calc(28*var(--u));height:calc(28*var(--u));}
 
-  /* ==========================================
-     MUSIC PLAYER (CD) STYLES
-     ========================================== */
-  .music-player-wrap{position:fixed;bottom:calc(40*var(--u));right:calc(44*var(--u));z-index:100;display:flex;flex-direction:column;align-items:center;pointer-events:auto;}
-  
-  /* แผ่น CD ที่พับเก็บได้ */
-  .cd-tray{
-    width:calc(140*var(--u));height:calc(140*var(--u));
-    margin-bottom:16px;position:relative;cursor:pointer;
-    transition:all 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
-    transform: translateY(calc(100% + 20px)) scale(0.8) rotate(-45deg); /* สถานะพับเก็บ */
-    opacity:0;pointer-events:none;
-  }
-  .cd-tray.open{
-    transform: translateY(0) scale(1) rotate(0deg); /* สถานะกางออก */
-    opacity:1;pointer-events:auto;
-  }
-  
-  /* ตัวแผ่น CD */
-  .cd-disc{
-    width:100%;height:100%;border-radius:50%;
-    background:conic-gradient(from 0deg, #1a1424, #2d1f45, #4a2e6e, #2d1f45, #1a1424, #4a2e6e, #1a1424);
-    box-shadow:0 10px 30px rgba(0,0,0,.8), inset 0 0 20px rgba(156,123,224,.3);
-    position:relative;display:flex;align-items:center;justify-content:center;
-    animation:spin 8s linear infinite;animation-play-state:paused;
-    border:1px solid rgba(255,255,255,.1);
-  }
-  .cd-tray.playing .cd-disc { animation-play-state:running; }
-  
-  /* รูตรงกลาง + โลโก้ */
-  .cd-center{
-    width:calc(45*var(--u));height:calc(45*var(--u));border-radius:50%;
-    background:#151510;border:2px solid rgba(245,239,226,.2);
-    display:flex;align-items:center;justify-content:center;
-    box-shadow:inset 0 2px 10px rgba(0,0,0,.9);
-    position:relative;z-index:2;
-  }
-  .cd-center span{
-    font-family:'Antonio',sans-serif;font-size:calc(14*var(--u));font-weight:700;
-    color:var(--lilac);letter-spacing:-0.5px;
-    text-shadow:0 0 10px rgba(156,123,224,.8);
-  }
-  
-  /* เอฟเฟกต์แสงวิ่งบนแผ่น */
-  .cd-shine{
-    position:absolute;inset:0;border-radius:50%;
-    background:linear-gradient(135deg, rgba(255,255,255,0.15) 0%, transparent 40%, transparent 60%, rgba(255,255,255,0.05) 100%);
-    pointer-events:none;
-  }
-
-  /* ปุ่มกดเปิด-ปิด */
-  .toggle-cd-btn{
+  /* Music Toggle (Minimalist) */
+  .music-btn{
+    position:fixed;bottom:calc(40*var(--u));right:calc(44*var(--u));z-index:100;
     width:calc(50*var(--u));height:calc(50*var(--u));border-radius:50%;
-    background:rgba(24,18,36,.8);border:1.5px solid rgba(156,123,224,.5);
+    background:rgba(24,18,36,.6);border:1.5px solid rgba(156,123,224,.3);
     color:var(--cream);display:flex;align-items:center;justify-content:center;
-    cursor:pointer;box-shadow:0 4px 20px rgba(0,0,0,.5), 0 0 20px rgba(156,123,224,.2);
-    transition:all .3s ease;backdrop-filter:blur(10px);
+    cursor:pointer;box-shadow:0 4px 20px rgba(0,0,0,.5);
+    transition:all .3s ease;backdrop-filter:blur(10px);pointer-events:auto;
   }
-  .toggle-cd-btn:hover{background:rgba(156,123,224,.2);transform:scale(1.05);}
-  .toggle-cd-btn svg{width:calc(22*var(--u));height:calc(22*var(--u));fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;}
-  .toggle-cd-btn .icon-close{display:none;}
-  .toggle-cd-btn.active .icon-music{display:none;}
-  .toggle-cd-btn.active .icon-close{display:block;}
-
-  @keyframes spin { 100% { transform:rotate(360deg); } }
+  .music-btn:hover{background:rgba(156,123,224,.2);transform:scale(1.05);border-color:var(--lilac);}
+  .music-btn svg{width:calc(22*var(--u));height:calc(22*var(--u));fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;}
+  .music-btn .icon-muted{display:none;}
+  .music-btn.muted .icon-playing{display:none;}
+  .music-btn.muted .icon-muted{display:block;color:var(--rose);}
 
   .lightbox{position:fixed;inset:0;z-index:10;background:rgba(0,0,0,.92);display:none;align-items:center;justify-content:center;cursor:zoom-out;padding:20px;}
   .lightbox.show{display:flex;} .lightbox img{max-width:90vw;max-height:90vh;border-radius:12px;box-shadow:0 0 60px rgba(156,123,224,.4);}
+  .lightbox-tools{position:absolute;top:20px;right:20px;display:flex;gap:10px;}
+  .lb-btn{background:rgba(255,255,255,.1);border:none;color:#fff;padding:10px 20px;border-radius:99px;cursor:pointer;font-family:inherit;font-weight:600;display:flex;align-items:center;gap:8px;transition:.2s;}
+  .lb-btn:hover{background:rgba(255,255,255,.2);}
 
   @media (max-width:820px){
     :root{--u:1px;}
@@ -242,9 +197,9 @@
     .tx-list{max-height:280px;} .slip-preview{width:56px;height:56px;} .ocr-btn{font-size:11px;padding:8px 14px;}
     .auth-box{padding:30px 20px;}
     .goal-stats-grid{grid-template-columns:1fr;}
-    .music-player-wrap{bottom:20px;right:20px;}
+    .music-btn{bottom:20px;right:20px;width:44px;height:44px;}
   }
-  @media (prefers-reduced-motion:reduce){.loader span{animation:none;} .progress-bar,.card,.ui{transition:none;} .ocr-btn[disabled] .ico{animation:none;} .cd-disc{animation:none!important;}}
+  @media (prefers-reduced-motion:reduce){.loader span{animation:none;} .progress-bar,.card,.ui{transition:none;} .ocr-btn[disabled] .ico{animation:none;}}
 </style>
 </head>
 <body>
@@ -328,7 +283,17 @@
           <div class="slip-upload">
             <label class="file-btn" for="slipInput"><svg class="ico" viewBox="0 0 24 24"><path d="M21 12.5 12.5 21a5 5 0 0 1-7-7l8.5-8.5a3.5 3.5 0 1 1 5 5L10.5 19a2 2 0 0 1-2.8-2.8l8-8"/></svg> แนบสลิป</label>
             <input type="file" id="slipInput" accept="image/*">
-            <div class="slip-preview" id="slipPreview"><img id="slipImg" alt=""><button type="button" id="slipClear"><svg class="ico" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+            
+            <div class="slip-preview" id="slipPreview">
+              <img id="slipImg" alt="">
+              <button type="button" id="slipClear" title="ลบรูป"><svg class="ico" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+            </div>
+            <!-- ปุ่มดาวน์โหลดสลิปในฟอร์ม -->
+            <button type="button" class="action-btn" id="downloadSlipBtn" style="display:none; background:rgba(255,255,255,.1); width:auto; padding:0 12px; border-radius:12px; height:40px; gap:6px;" title="ดาวน์โหลดสลิป">
+              <svg class="ico" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>
+              <span style="font-size:12px;font-weight:600;">Save</span>
+            </button>
+
             <button type="button" class="ocr-btn" id="ocrBtn"><svg class="ico" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg> สแกนสลิปอัตโนมัติ (AI)</button>
             <span class="slip-hint" id="slipHint">ยังไม่ได้แนบรูป</span>
           </div>
@@ -392,24 +357,21 @@
     </div>
   </section>
 
-  <!-- Music Player (CD Style) -->
-  <div class="music-player-wrap">
-    <div class="cd-tray" id="cdTray">
-      <div class="cd-disc">
-        <div class="cd-shine"></div>
-        <div class="cd-center"><span>PROJ3CTX</span></div>
-      </div>
-    </div>
-    <button class="toggle-cd-btn" id="toggleCdBtn" aria-label="Toggle Music">
-      <svg class="icon-music" viewBox="0 0 24 24"><path d="M9 18V5l12-2v13M9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0zm12-2a3 3 0 1 1-6 0 3 3 0 0 1 6 0z"/></svg>
-      <svg class="icon-close" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg>
-    </button>
-  </div>
+  <!-- Minimalist Music Toggle -->
+  <button class="music-btn muted" id="musicBtn" aria-label="Toggle Music">
+    <svg class="icon-playing" viewBox="0 0 24 24"><path d="M9 18V5l12-2v13M9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0zm12-2a3 3 0 1 1-6 0 3 3 0 0 1 6 0z"/></svg>
+    <svg class="icon-muted" viewBox="0 0 24 24"><path d="M9 18V5l12-2v13M9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0zm12-2a3 3 0 1 1-6 0 3 3 0 0 1 6 0z"/><line x1="3" y1="3" x2="21" y2="21" stroke="#ff7fb0" stroke-width="2"/></svg>
+  </button>
 
 </div>
 
 <div class="loader" id="loader"><span></span></div>
-<div class="lightbox" id="lightbox"><img id="lightboxImg" alt=""></div>
+<div class="lightbox" id="lightbox">
+  <div class="lightbox-tools">
+    <button class="lb-btn" id="downloadLbBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="20" height="20"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg> ดาวน์โหลด</button>
+  </div>
+  <img id="lightboxImg" alt="">
+</div>
 
 <script>
 /* ============================================================
@@ -470,7 +432,10 @@ supabaseClient.auth.onAuthStateChange((event, session) => {
   if (session) {
     currentUser = session.user; authModal.classList.add('hidden'); document.getElementById('ui').classList.add('on'); loadData();
     // เล่นเพลงอัตโนมัติ (แบบ Muted) เมื่อล็อกอินสำเร็จ
-    if(ytPlayer && ytReady) { ytPlayer.mute(); ytPlayer.playVideo(); document.getElementById('cdTray').classList.add('playing'); }
+    if(ytPlayer && ytReady) { 
+      ytPlayer.mute(); 
+      ytPlayer.playVideo(); 
+    }
   } else {
     currentUser = null; authModal.classList.remove('hidden'); document.getElementById('ui').classList.remove('on');
   }
@@ -549,6 +514,12 @@ function render(){
     const icon = t.slip
       ? `<div class="tx-icon ${isIn?'in':'out'} clickable" data-slip="${t.slip}" onclick="openLightbox(this.dataset.slip)"><img src="${t.slip}" alt=""></div>`
       : `<div class="tx-icon ${isIn?'in':'out'}">${isIn?'<svg class="ico" viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="12" rx="2"/><circle cx="12" cy="13" r="2.5"/><path d="M7 7V5h10v2"/></svg>':'<svg class="ico" viewBox="0 0 24 24"><path d="M5 4h14v16l-3-2-2 2-2-2-2 2-2-2-3 2V4z"/><path d="M9 8h6M9 12h6M9 16h3"/></svg>'}</div>`;
+    
+    // ปุ่มดาวน์โหลด (แสดงเฉพาะที่มีสลิป)
+    const dlBtn = t.slip 
+      ? `<button class="action-btn" onclick="downloadSlip('${t.slip}', '${t.id}')" title="ดาวน์โหลดสลิป"><svg class="ico" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg></button>` 
+      : '';
+
     return `<li class="tx-item">
       ${icon}
       <div class="tx-info">
@@ -556,7 +527,8 @@ function render(){
         <div class="tx-cat">${esc(t.category)} · ${esc(t.account)} · ${t.date}</div>
       </div>
       <div class="tx-amount ${isIn?'in':'out'}">${isIn?'+':'-'}${fmt(t.amount)}</div>
-      <button class="del-btn" onclick="deleteTx('${t.id}')" title="ลบ"><svg class="ico" viewBox="0 0 24 24"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14M10 11v5M14 11v5"/></svg></button>
+      ${dlBtn}
+      <button class="action-btn del-btn" onclick="deleteTx('${t.id}')" title="ลบ"><svg class="ico" viewBox="0 0 24 24"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14M10 11v5M14 11v5"/></svg></button>
     </li>`;
   }).join('');
 }
@@ -646,7 +618,7 @@ function renderChart() {
 }
 
 /* ============================================================
-   7. RECEIPT UPLOAD & AI OCR
+   7. RECEIPT UPLOAD, DOWNLOAD & AI OCR
    ============================================================ */
 let currentSlipData = null;
 const slipInput = document.getElementById('slipInput');
@@ -654,6 +626,7 @@ const slipPreview = document.getElementById('slipPreview');
 const slipImg = document.getElementById('slipImg');
 const slipHint = document.getElementById('slipHint');
 const slipClear = document.getElementById('slipClear');
+const downloadSlipBtn = document.getElementById('downloadSlipBtn');
 const ocrBtn = document.getElementById('ocrBtn');
 const ocrStatus = document.getElementById('ocrStatus');
 
@@ -661,6 +634,7 @@ function resetSlip(){
   currentSlipData = null; slipPreview.classList.remove('show'); slipImg.src = '';
   slipInput.value = ''; slipHint.textContent = 'ยังไม่ได้แนบรูป';
   ocrBtn.classList.remove('show'); ocrStatus.classList.remove('show', 'ok', 'err'); ocrStatus.innerHTML = '';
+  downloadSlipBtn.style.display = 'none';
 }
 
 slipInput.addEventListener('change', function(e){
@@ -678,12 +652,35 @@ slipInput.addEventListener('change', function(e){
       currentSlipData = cv.toDataURL('image/jpeg', 0.7);
       slipImg.src = currentSlipData; slipPreview.classList.add('show');
       slipHint.textContent = 'แนบแล้ว · ' + (file.size/1024).toFixed(0) + ' KB'; ocrBtn.classList.add('show');
+      downloadSlipBtn.style.display = 'flex'; // แสดงปุ่ม Save
     };
     img.src = ev.target.result;
   };
   reader.readAsDataURL(file);
 });
 slipClear.addEventListener('click', resetSlip);
+
+// ฟังก์ชันดาวน์โหลดรูปภาพ
+function triggerDownload(base64Data, filename) {
+  const link = document.createElement('a');
+  link.href = base64Data;
+  link.download = filename;
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+}
+
+// ปุ่ม Save ในฟอร์ม
+downloadSlipBtn.addEventListener('click', () => {
+  if (currentSlipData) {
+    triggerDownload(currentSlipData, `slip_${Date.now()}.jpg`);
+  }
+});
+
+// ปุ่ม Save ในรายการ (Global function)
+window.downloadSlip = function(base64Data, id) {
+  triggerDownload(base64Data, `slip_${id}.jpg`);
+};
 
 let ocrWorker = null;
 async function runOCR(){
@@ -742,15 +739,31 @@ function extractAmount(text){
 const fmt = n => n.toLocaleString('th-TH',{maximumFractionDigits:2}) + ' ฿';
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
-window.openLightbox = function(src){ document.getElementById('lightboxImg').src = src; document.getElementById('lightbox').classList.add('show'); };
-document.getElementById('lightbox').addEventListener('click', function(){ this.classList.remove('show'); });
+// Lightbox Logic
+let currentLightboxImg = '';
+window.openLightbox = function(src){ 
+  currentLightboxImg = src;
+  document.getElementById('lightboxImg').src = src; 
+  document.getElementById('lightbox').classList.add('show'); 
+};
+document.getElementById('lightbox').addEventListener('click', function(e){ 
+  // ถ้าคลิกที่พื้นหลัง (ไม่ใช่ปุ่มหรือรูป) ให้ปิด
+  if(e.target.id === 'lightbox' || e.target.tagName === 'IMG') this.classList.remove('show'); 
+});
+
+// ปุ่มดาวน์โหลดใน Lightbox
+document.getElementById('downloadLbBtn').addEventListener('click', (e) => {
+  e.stopPropagation();
+  if (currentLightboxImg) triggerDownload(currentLightboxImg, `slip_lightbox_${Date.now()}.jpg`);
+});
+
 document.getElementById('quickAdd').addEventListener('click', () => {
   document.querySelector('[data-target="view-ledger"]').click();
   setTimeout(() => document.getElementById('desc').focus(), 400);
 });
 document.getElementById('filterType').addEventListener('change', render);
 
-/* Audio & CD Tray */
+/* Audio */
 const YT_VIDEO_ID = 'NBWxhdCgNyE'; let ytPlayer = null, ytReady = false;
 (function loadYT(){ 
   const tag = document.createElement('script'); tag.src = 'https://www.youtube.com/iframe_api'; 
@@ -765,33 +778,30 @@ window.onYouTubeIframeAPIReady = function(){
         ytReady = true; 
         e.target.setVolume(15); // ลดเสียงลงเหลือ 15%
         e.target.mute(); 
-        // ถ้าล็อกอินอยู่แล้วให้เล่นเลย
-        if(currentUser) { e.target.playVideo(); document.getElementById('cdTray').classList.add('playing'); }
+        // ถ้าล็อกอินอยู่แล้วให้เล่นเบื้องหลังเลย
+        if(currentUser) { e.target.playVideo(); }
       }, 
       onStateChange: function(e){ if (e.data === YT.PlayerState.ENDED) e.target.playVideo(); } 
     } 
   });
 };
 
-// Toggle CD Tray
-document.getElementById('toggleCdBtn').addEventListener('click', function(){
-  const tray = document.getElementById('cdTray');
-  const isOpen = tray.classList.contains('open');
-  const btn = this;
+// Toggle Music Button
+const musicBtn = document.getElementById('musicBtn');
+musicBtn.addEventListener('click', function(){
+  const isMuted = this.classList.contains('muted');
+  if (!ytReady) { setTimeout(() => this.click(), 500); return; }
   
-  if (isOpen) {
-    tray.classList.remove('open');
-    btn.classList.remove('active');
-    ytPlayer.mute();
+  if (isMuted) {
+    // เปิดเสียง
+    ytPlayer.unMute(); 
+    ytPlayer.setVolume(15); 
+    ytPlayer.playVideo(); 
+    this.classList.remove('muted');
   } else {
-    tray.classList.add('open');
-    btn.classList.add('active');
-    if (!ytReady) { setTimeout(() => btn.click(), 500); return; }
-    
-    ytPlayer.unMute();
-    ytPlayer.setVolume(15); // ยืนยันระดับเสียง
-    ytPlayer.playVideo();
-    tray.classList.add('playing');
+    // ปิดเสียง
+    ytPlayer.mute(); 
+    this.classList.add('muted');
   }
 });
 
