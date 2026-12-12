@@ -9,16 +9,15 @@
 <link href="https://fonts.googleapis.com/css2?family=Antonio:wght@400&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 
 <script>
-  // ==========================================
-  // ⚠️ ตั้งค่าฐานข้อมูล
-  // ==========================================
   const SUPABASE_URL = 'https://cdfmvxgnvsgwfksgdlzz.supabase.co';
   const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImNkZm12eGdudnNnd2Zrc2dkbHp6Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTcwMDYxNDMsImV4cCI6MjExMjU4MjE0M30.PdYhA8AmGjNfDFhJAdBynafJOmSrum2rfS5gpRDAlKE';
 </script>
 
 <style>
+  /* CSS สไตล์เดิมทั้งหมด */
   :root{--cream:#f5efe2;--dark:#151510;--lilac:#9C7BE0;--violet:#6E4FC8;--rose:#D8466E;--pink:#FF7FB0;--peach:#F0A060;--u: min(calc(100vw/1600), calc(100vh/900));}
   *{box-sizing:border-box;margin:0;padding:0;}
   html,body{height:100%;overflow:hidden;background:#000;font-family:'Manrope',sans-serif;-webkit-font-smoothing:antialiased;color:var(--cream);}
@@ -37,18 +36,14 @@
   .auth-box::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,var(--lilac),transparent);opacity:.8;}
   .auth-box h2{font-family:'Antonio',sans-serif;font-size:36px;margin-bottom:6px;text-align:center;letter-spacing:.02em;}
   .auth-sub{text-align:center;font-size:13px;color:rgba(245,239,226,.5);margin-bottom:24px;letter-spacing:.05em;}
-  
   .auth-input-group{position:relative;margin-bottom:14px;}
   .auth-input-group svg{position:absolute;left:16px;top:50%;transform:translateY(-50%);width:18px;height:18px;stroke:rgba(245,239,226,.4);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;pointer-events:none;}
-  /* แก้ไขสีพื้นหลังช่อง Input ไม่ให้เป็นสีขาว */
   .auth-input-group input{width:100%;padding:15px 16px 15px 48px;font-size:15px;background:rgba(0,0,0,.4) !important;border:1.5px solid rgba(245,239,226,.12);border-radius:14px;color:var(--cream) !important;outline:none;transition:.3s;}
   .auth-input-group input:focus{border-color:var(--lilac);background:rgba(0,0,0,.6) !important;box-shadow:0 0 0 4px rgba(156,123,224,.15);}
   .auth-input-group input::placeholder{color:rgba(245,239,226,.3);}
-  
   .auth-msg{font-size:13px;text-align:center;margin:12px 0;min-height:20px;font-weight:500;line-height:1.4;}
   .auth-msg.err{color:#ffb3c8;}
   .auth-msg.ok{color:#7be0a8;}
-  
   .auth-toggle{text-align:center;margin-top:20px;font-size:13px;color:rgba(245,239,226,.5);}
   .auth-toggle button{background:none;border:none;color:var(--lilac);font-weight:600;cursor:pointer;font-family:inherit;font-size:13px;padding:4px 8px;border-radius:6px;transition:.2s;}
   .auth-toggle button:hover{background:rgba(156,123,224,.15);text-decoration:underline;}
@@ -58,8 +53,9 @@
   .logo{font-weight:600;font-size:calc(26*var(--u));letter-spacing:.02em;color:var(--cream);text-decoration:none;}
   .logo b{color:var(--lilac);font-weight:700;}
   nav{display:flex;gap:calc(24*var(--u));align-items:center;}
-  nav a{color:var(--cream);text-decoration:none;font-size:calc(14.5*var(--u));font-weight:500;letter-spacing:.16em;text-transform:uppercase;transition:opacity .2s;opacity:.85;}
+  nav a{color:var(--cream);text-decoration:none;font-size:calc(14.5*var(--u));font-weight:500;letter-spacing:.16em;text-transform:uppercase;transition:opacity .2s;opacity:.85;cursor:pointer;}
   nav a:hover{opacity:.6;}
+  nav a.active{color:var(--lilac);border-bottom:2px solid var(--lilac);}
   .pill{height:calc(46*var(--u));padding:0 calc(24*var(--u));border-radius:99px;background:var(--cream);color:var(--dark)!important;display:inline-flex;align-items:center;gap:calc(8*var(--u));font-weight:600!important;letter-spacing:.08em!important;transition:transform .25s;border:none;cursor:pointer;font-family:inherit;font-size:calc(13*var(--u));}
   .pill:hover{transform:translateY(-1px);}
   .btn-logout{background:transparent;border:1px solid rgba(245,239,226,.3);color:var(--cream);padding:8px 16px;border-radius:99px;font-size:12px;cursor:pointer;transition:.2s;}
@@ -81,6 +77,7 @@
   .card.income{--accent:#7be0a8;} .card.income .value{color:#9ff0c4;} .card.income .label .ico{color:#9ff0c4;}
   .card.expense{--accent:var(--rose);} .card.expense .value{color:#ffb3c8;} .card.expense .label .ico{color:#ffb3c8;}
   .card.balance{--accent:var(--lilac);} .card.balance .value{color:#dcc8ff;} .card.balance .label .ico{color:#dcc8ff;}
+  .ico{width:1em;height:1em;display:inline-block;flex-shrink:0;vertical-align:-0.125em;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;}
 
   .panel{background:rgba(24,18,36,.55);border:1px solid rgba(245,239,226,.1);border-radius:calc(20*var(--u));padding:calc(22*var(--u)) calc(24*var(--u));backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);margin-bottom:calc(20*var(--u));}
   .panel h2{font-family:'Antonio',sans-serif;font-weight:400;font-size:calc(22*var(--u));letter-spacing:.02em;margin-bottom:calc(16*var(--u));display:flex;align-items:center;gap:calc(10*var(--u));}
@@ -92,7 +89,7 @@
   input:focus,select:focus{border-color:var(--lilac);background:rgba(0,0,0,.5);}
   select{background-image:linear-gradient(45deg,transparent 50%,var(--cream) 50%),linear-gradient(135deg,var(--cream) 50%,transparent 50%);background-position:calc(100% - 18px) 50%,calc(100% - 13px) 50%;background-size:5px 5px,5px 5px;background-repeat:no-repeat;-webkit-appearance:none;appearance:none;padding-right:calc(34*var(--u));}
   select option{background:#1a1424;color:var(--cream);}
-  #desc{flex:2;min-width:180px;} #amount{flex:1;min-width:120px;} #type,#category{flex:1;min-width:130px;}
+  #desc{flex:2;min-width:180px;} #amount{flex:1;min-width:120px;} #type,#category,#account{flex:1;min-width:130px;}
 
   button.submit{background:linear-gradient(135deg,var(--violet),var(--lilac));color:#fff;border:none;cursor:pointer;font-weight:600;font-size:calc(14*var(--u));padding:calc(12*var(--u)) calc(26*var(--u));border-radius:calc(12*var(--u));transition:transform .2s, box-shadow .2s;box-shadow:0 4px calc(20*var(--u)) rgba(110,79,200,.4);font-family:inherit;display:inline-flex;align-items:center;justify-content:center;gap:calc(8*var(--u));}
   button.submit:hover{transform:translateY(-2px);box-shadow:0 8px calc(30*var(--u)) rgba(110,79,200,.6);}
@@ -120,6 +117,13 @@
   .ocr-status.err{border-color:rgba(216,70,110,.35);background:rgba(216,70,110,.08);} .ocr-status.err .ico{color:#ffb3c8;}
   .ocr-status .amount-found{font-family:'Antonio',sans-serif;font-size:calc(20*var(--u));color:#dcc8ff;display:inline-block;margin-left:4px;letter-spacing:.02em;}
 
+  /* Dashboard View */
+  .view-section{display:none;}
+  .view-section.active{display:block;}
+  
+  .chart-container{background:rgba(0,0,0,.2);border-radius:16px;padding:20px;margin-top:16px;height:300px;position:relative;}
+
+  /* Goal Box */
   .goal-box{display:flex;gap:calc(10*var(--u));flex-wrap:wrap;margin-bottom:calc(14*var(--u));} .goal-box input{flex:1;min-width:140px;}
   button.goal-btn{background:rgba(245,239,226,.1);color:var(--cream);border:1px solid rgba(245,239,226,.25);cursor:pointer;font-weight:600;font-size:calc(14*var(--u));padding:calc(12*var(--u)) calc(22*var(--u));border-radius:calc(12*var(--u));transition:.2s;font-family:inherit;display:inline-flex;align-items:center;gap:calc(8*var(--u));}
   button.goal-btn .ico{width:calc(15*var(--u));height:calc(15*var(--u));} button.goal-btn:hover{background:rgba(245,239,226,.2);}
@@ -130,6 +134,7 @@
   .goal-meta{display:flex;justify-content:space-between;align-items:center;font-size:calc(13*var(--u));opacity:.7;margin-top:calc(8*var(--u));}
   .goal-meta .ico{width:calc(14*var(--u));height:calc(14*var(--u));vertical-align:-3px;margin-right:4px;}
 
+  /* Transactions */
   .filter-row{display:flex;gap:calc(8*var(--u));margin-bottom:calc(12*var(--u));}
   .filter-row select{font-size:calc(12*var(--u));padding:calc(8*var(--u)) calc(30*var(--u)) calc(8*var(--u)) calc(14*var(--u));}
   .tx-list{list-style:none;max-height:calc(340*var(--u));overflow-y:auto;scrollbar-width:thin;scrollbar-color:rgba(245,239,226,.2) transparent;}
@@ -174,7 +179,7 @@
     .headline{font-size:clamp(44px,14vw,72px);white-space:normal;} .cap{font-size:14px;margin-bottom:20px;}
     .cards{grid-template-columns:1fr;gap:10px;margin-bottom:16px;} .card{padding:16px 18px;} .card .value{font-size:32px;}
     .panel{padding:18px;margin-bottom:14px;border-radius:16px;} .panel h2{font-size:19px;margin-bottom:12px;}
-    #desc,#amount,#type,#category{flex:1 1 100%;min-width:0;} button.submit{flex:1 1 100%;justify-content:center;}
+    #desc,#amount,#type,#category,#account{flex:1 1 100%;min-width:0;} button.submit{flex:1 1 100%;justify-content:center;}
     .tx-list{max-height:280px;} .corner{left:20px;right:20px;bottom:30px;justify-content:center;font-size:11px;gap:14px;}
     .corner i{height:20px;} .sound{width:24px;height:24px;} .slip-preview{width:56px;height:56px;} .ocr-btn{font-size:11px;padding:8px 14px;}
     .auth-box{padding:30px 20px;}
@@ -219,7 +224,9 @@
   <header>
     <a class="logo" href="#" aria-label="PROJ3CTX">PROJ<b>3</b>CTX</a>
     <nav aria-label="Main">
-      <a href="#">Ledger</a><a href="#">Goals</a><a href="#">Stats</a>
+      <a class="nav-link active" data-target="view-ledger">Ledger</a>
+      <a class="nav-link" data-target="view-goal">Goals</a>
+      <a class="nav-link" data-target="view-stats">Stats</a>
       <button class="btn-logout" id="logoutBtn">Log out</button>
       <button class="pill" id="quickAdd">
         <svg class="ico" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg> Add entry
@@ -228,57 +235,96 @@
   </header>
 
   <section class="hero" id="hero">
-    <h1 class="headline">Hung with light.</h1>
-    <p class="cap">Your money, softly tracked.</p>
+    <!-- LEDGER VIEW -->
+    <div id="view-ledger" class="view-section active">
+      <h1 class="headline">Hung with light.</h1>
+      <p class="cap">Your money, softly tracked.</p>
 
-    <div class="cards">
-      <div class="card income"><div class="label"><svg class="ico" viewBox="0 0 24 24"><path d="M12 19V5M5 12l7-7 7 7"/></svg> Income · รายรับ</div><div class="value" id="totalIncome">0 ฿</div></div>
-      <div class="card expense"><div class="label"><svg class="ico" viewBox="0 0 24 24"><path d="M12 5v14M19 12l-7 7-7-7"/></svg> Expense · รายจ่าย</div><div class="value" id="totalExpense">0 ฿</div></div>
-      <div class="card balance"><div class="label"><svg class="ico" viewBox="0 0 24 24"><path d="M3 7h18M3 7v10a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V7M3 7l2-3h14l2 3M16 14h2"/></svg> Balance · คงเหลือ</div><div class="value" id="balance">0 ฿</div></div>
-    </div>
-
-    <div class="panel">
-      <h2><svg class="ico" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg> Add entry · เพิ่มรายการ</h2>
-      <form id="txForm">
-        <div class="form-row">
-          <input type="text" id="desc" placeholder="รายละเอียด เช่น เงินเดือน, ข้าวเที่ยง" required>
-          <input type="number" id="amount" placeholder="จำนวนเงิน (บาท)" min="0.01" step="0.01" required>
-        </div>
-        <div class="form-row">
-          <select id="type"><option value="expense">รายจ่าย</option><option value="income">รายรับ</option></select>
-          <select id="category"><option value="อาหาร">อาหาร</option><option value="เดินทาง">เดินทาง</option><option value="ช้อปปิ้ง">ช้อปปิ้ง</option><option value="บิล/ค่าใช้จ่าย">บิล/ค่าใช้จ่าย</option><option value="บันเทิง">บันเทิง</option><option value="เงินเดือน">เงินเดือน</option><option value="อื่นๆ">อื่นๆ</option></select>
-          <button type="submit" class="submit" id="saveBtn"><svg class="ico" viewBox="0 0 24 24"><path d="M5 12l4 4L19 6"/></svg> บันทึก</button>
-        </div>
-        <div class="slip-upload">
-          <label class="file-btn" for="slipInput"><svg class="ico" viewBox="0 0 24 24"><path d="M21 12.5 12.5 21a5 5 0 0 1-7-7l8.5-8.5a3.5 3.5 0 1 1 5 5L10.5 19a2 2 0 0 1-2.8-2.8l8-8"/></svg> แนบสลิป</label>
-          <input type="file" id="slipInput" accept="image/*">
-          <div class="slip-preview" id="slipPreview"><img id="slipImg" alt=""><button type="button" id="slipClear"><svg class="ico" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
-          <button type="button" class="ocr-btn" id="ocrBtn"><svg class="ico" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg> สแกนสลิปอัตโนมัติ</button>
-          <span class="slip-hint" id="slipHint">ยังไม่ได้แนบรูป</span>
-        </div>
-        <div class="ocr-status" id="ocrStatus"></div>
-      </form>
-    </div>
-
-    <div class="panel">
-      <h2><svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none"/></svg> Savings goal · เป้าหมายการออม</h2>
-      <div class="goal-box">
-        <input type="text" id="goalName" placeholder="ชื่อเป้าหมาย เช่น ซื้อโน้ตบุ๊ก">
-        <input type="number" id="goalAmount" placeholder="เป้า (บาท)" min="1" step="1">
-        <button class="goal-btn" id="setGoalBtn"><svg class="ico" viewBox="0 0 24 24"><path d="M5 12l4 4L19 6"/></svg> ตั้งเป้า</button>
+      <div class="cards">
+        <div class="card income"><div class="label"><svg class="ico" viewBox="0 0 24 24"><path d="M12 19V5M5 12l7-7 7 7"/></svg> Income · รายรับ</div><div class="value" id="totalIncome">0 ฿</div></div>
+        <div class="card expense"><div class="label"><svg class="ico" viewBox="0 0 24 24"><path d="M12 5v14M19 12l-7 7-7-7"/></svg> Expense · รายจ่าย</div><div class="value" id="totalExpense">0 ฿</div></div>
+        <div class="card balance"><div class="label"><svg class="ico" viewBox="0 0 24 24"><path d="M3 7h18M3 7v10a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V7M3 7l2-3h14l2 3M16 14h2"/></svg> Balance · คงเหลือ</div><div class="value" id="balance">0 ฿</div></div>
       </div>
-      <div id="goalDisplay" style="display:none;">
-        <div class="goal-meta"><span id="goalLabel"></span><span id="goalPercent"></span></div>
-        <div class="progress"><div class="progress-bar" id="goalBar"></div><div class="progress-text" id="goalText"></div></div>
+
+      <div class="panel">
+        <h2><svg class="ico" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg> Add entry · เพิ่มรายการ</h2>
+        <form id="txForm">
+          <div class="form-row">
+            <input type="text" id="desc" placeholder="รายละเอียด เช่น เงินเดือน, ข้าวเที่ยง" required>
+            <input type="number" id="amount" placeholder="จำนวนเงิน (บาท)" min="0.01" step="0.01" required>
+          </div>
+          <div class="form-row">
+            <select id="type"><option value="expense">รายจ่าย</option><option value="income">รายรับ</option></select>
+            <select id="category"><option value="อาหาร">อาหาร</option><option value="เดินทาง">เดินทาง</option><option value="ช้อปปิ้ง">ช้อปปิ้ง</option><option value="บิล/ค่าใช้จ่าย">บิล/ค่าใช้จ่าย</option><option value="บันเทิง">บันเทิง</option><option value="เงินเดือน">เงินเดือน</option><option value="อื่นๆ">อื่นๆ</option></select>
+            <select id="account">
+              <option value="เงินสด">เงินสด</option>
+              <option value="ธนาคาร">โอนผ่านธนาคาร</option>
+              <option value="TrueMoney">TrueMoney Wallet</option>
+              <option value="พร้อมเพย์">พร้อมเพย์</option>
+              <option value="บัตรเครดิต">บัตรเครดิต</option>
+            </select>
+            <button type="submit" class="submit" id="saveBtn"><svg class="ico" viewBox="0 0 24 24"><path d="M5 12l4 4L19 6"/></svg> บันทึก</button>
+          </div>
+          <div class="slip-upload">
+            <label class="file-btn" for="slipInput"><svg class="ico" viewBox="0 0 24 24"><path d="M21 12.5 12.5 21a5 5 0 0 1-7-7l8.5-8.5a3.5 3.5 0 1 1 5 5L10.5 19a2 2 0 0 1-2.8-2.8l8-8"/></svg> แนบสลิป</label>
+            <input type="file" id="slipInput" accept="image/*">
+            <div class="slip-preview" id="slipPreview"><img id="slipImg" alt=""><button type="button" id="slipClear"><svg class="ico" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+            <button type="button" class="ocr-btn" id="ocrBtn"><svg class="ico" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg> สแกนสลิปอัตโนมัติ (AI)</button>
+            <span class="slip-hint" id="slipHint">ยังไม่ได้แนบรูป</span>
+          </div>
+          <div class="ocr-status" id="ocrStatus"></div>
+        </form>
       </div>
-      <div id="noGoal" class="empty">ยังไม่มีเป้าหมาย ตั้งเป้าหมายเพื่อเริ่มเก็บเงิน</div>
+
+      <div class="panel">
+        <h2><svg class="ico" viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg> All entries · รายการทั้งหมด</h2>
+        <div class="filter-row"><select id="filterType"><option value="all">ทั้งหมด</option><option value="income">เฉพาะรายรับ</option><option value="expense">เฉพาะรายจ่าย</option></select></div>
+        <ul class="tx-list" id="txList"></ul>
+      </div>
     </div>
 
-    <div class="panel">
-      <h2><svg class="ico" viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg> All entries · รายการทั้งหมด</h2>
-      <div class="filter-row"><select id="filterType"><option value="all">ทั้งหมด</option><option value="income">เฉพาะรายรับ</option><option value="expense">เฉพาะรายจ่าย</option></select></div>
-      <ul class="tx-list" id="txList"></ul>
+    <!-- GOAL VIEW -->
+    <div id="view-goal" class="view-section">
+      <h1 class="headline">Dream Big.</h1>
+      <p class="cap">Save for what matters.</p>
+      
+      <div class="panel" style="margin-top:20px;">
+        <h2><svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none"/></svg> เป้าหมายการออมของคุณ</h2>
+        
+        <div id="noGoal" class="empty">ยังไม่มีเป้าหมาย ตั้งเป้าหมายเพื่อเริ่มเก็บเงิน</div>
+        
+        <div id="goalDisplay" style="display:none;">
+          <div style="font-size:24px;font-weight:600;margin-bottom:10px;" id="goalLabel"></div>
+          <div class="progress"><div class="progress-bar" id="goalBar"></div><div class="progress-text" id="goalText"></div></div>
+          <div class="goal-meta">
+            <span id="goalPercent"></span>
+            <button class="goal-btn" id="addFundBtn" style="padding:8px 16px;font-size:12px;background:var(--lilac);color:#000;border:none;">
+              <svg class="ico" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg> ฝากเงินเข้าเป้าหมาย
+            </button>
+          </div>
+        </div>
+
+        <div class="goal-box" style="margin-top:24px; border-top:1px solid rgba(255,255,255,.1); padding-top:20px;">
+          <input type="text" id="goalName" placeholder="ตั้งเป้าหมายใหม่... (เช่น ซื้อโน้ตบุ๊ก)">
+          <input type="number" id="goalAmount" placeholder="เป้า (บาท)" min="1" step="1">
+          <button class="goal-btn" id="setGoalBtn"><svg class="ico" viewBox="0 0 24 24"><path d="M5 12l4 4L19 6"/></svg> ตั้งเป้า</button>
+        </div>
+      </div>
     </div>
+
+    <!-- STATS VIEW -->
+    <div id="view-stats" class="view-section">
+      <h1 class="headline">Statistics.</h1>
+      <p class="cap">Where your money flows.</p>
+      
+      <div class="panel" style="margin-top:20px;">
+        <h2><svg class="ico" viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="M18 9l-5 5-3-3-5 5"/></svg> สถิติช่องทางที่ใช้โอนจ่ายบ่อยที่สุด</h2>
+        <div class="chart-container">
+          <canvas id="accountChart"></canvas>
+        </div>
+      </div>
+    </div>
+
   </section>
 
   <div class="corner">
@@ -296,11 +342,11 @@
 /* ============================================================
    1. SUPABASE SETUP & AUTHENTICATION
    ============================================================ */
-// แก้ชื่อตัวแปรไม่ให้ทับกับไลบรารีหลัก
 const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 let currentUser = null;
 let state = { transactions: [], goal: null };
 let isRegisterMode = false;
+let myChart = null; // เก็บ Instance ของ Chart.js
 
 const authModal = document.getElementById('authModal');
 const authTitle = document.getElementById('authTitle');
@@ -312,248 +358,90 @@ const authMsg = document.getElementById('authMsg');
 const authToggleBtn = document.getElementById('authToggleBtn');
 const authToggleText = document.getElementById('authToggleText');
 
-// สลับโหมด Login / Register
 authToggleBtn.addEventListener('click', () => {
   isRegisterMode = !isRegisterMode;
-  
   if (isRegisterMode) {
-    authTitle.textContent = 'Sign up';
-    authSub.textContent = 'Create your PROJ3CTX account';
-    authSubmitBtn.textContent = 'สมัครสมาชิก';
-    authToggleText.textContent = 'มีบัญชีอยู่แล้ว?';
-    authToggleBtn.textContent = 'เข้าสู่ระบบ';
+    authTitle.textContent = 'Sign up'; authSub.textContent = 'Create your PROJ3CTX account';
+    authSubmitBtn.textContent = 'สมัครสมาชิก'; authToggleText.textContent = 'มีบัญชีอยู่แล้ว?'; authToggleBtn.textContent = 'เข้าสู่ระบบ';
   } else {
-    authTitle.textContent = 'Log in';
-    authSub.textContent = 'Welcome back to PROJ3CTX';
-    authSubmitBtn.textContent = 'เข้าสู่ระบบ';
-    authToggleText.textContent = 'ยังไม่มีบัญชี?';
-    authToggleBtn.textContent = 'สมัครสมาชิก';
+    authTitle.textContent = 'Log in'; authSub.textContent = 'Welcome back to PROJ3CTX';
+    authSubmitBtn.textContent = 'เข้าสู่ระบบ'; authToggleText.textContent = 'ยังไม่มีบัญชี?'; authToggleBtn.textContent = 'สมัครสมาชิก';
   }
-  authMsg.textContent = '';
-  authMsg.className = 'auth-msg';
+  authMsg.textContent = ''; authMsg.className = 'auth-msg';
 });
 
-// ตรวจสอบเงื่อนไขและส่งข้อมูล
 async function handleAuth() {
-  const email = authEmail.value.trim();
-  const password = authPassword.value;
+  const email = authEmail.value.trim(); const password = authPassword.value;
+  if (!email || password.length < 6) { authMsg.textContent = 'กรุณากรอกอีเมลและรหัสผ่าน (6 ตัวอักษรขึ้นไป)'; authMsg.className = 'auth-msg err'; return; }
   
-  if (!email || password.length < 6) {
-    authMsg.textContent = 'กรุณากรอกอีเมลและรหัสผ่าน (6 ตัวอักษรขึ้นไป)';
-    authMsg.className = 'auth-msg err';
-    return;
-  }
-  
-  authSubmitBtn.disabled = true;
-  const originalText = authSubmitBtn.textContent;
-  authSubmitBtn.textContent = 'กำลังดำเนินการ...';
-  authMsg.textContent = '';
-  authMsg.className = 'auth-msg';
-
+  authSubmitBtn.disabled = true; const originalText = authSubmitBtn.textContent; authSubmitBtn.textContent = 'กำลังดำเนินการ...'; authMsg.textContent = ''; authMsg.className = 'auth-msg';
   try {
     if (isRegisterMode) {
       const { data, error } = await supabaseClient.auth.signUp({ email, password });
       if (error) throw error;
-      
-      authMsg.textContent = 'สมัครสำเร็จ! กรุณาเช็คอีเมลเพื่อยืนยัน หรือเข้าสู่ระบบได้เลย';
-      authMsg.className = 'auth-msg ok';
-      
-      if(!data.session) {
-        setTimeout(() => { authToggleBtn.click(); }, 3000);
-      }
+      authMsg.textContent = 'สมัครสำเร็จ! กรุณาเช็คอีเมลเพื่อยืนยัน หรือเข้าสู่ระบบได้เลย'; authMsg.className = 'auth-msg ok';
+      if(!data.session) { setTimeout(() => { authToggleBtn.click(); }, 3000); }
     } else {
       const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password });
       if (error) throw error;
     }
-  } catch (error) {
-    authMsg.textContent = error.message;
-    authMsg.className = 'auth-msg err';
-  } finally {
-    authSubmitBtn.disabled = false;
-    authSubmitBtn.textContent = originalText;
-  }
+  } catch (error) { authMsg.textContent = error.message; authMsg.className = 'auth-msg err'; } 
+  finally { authSubmitBtn.disabled = false; authSubmitBtn.textContent = originalText; }
 }
-
 authSubmitBtn.addEventListener('click', handleAuth);
 authPassword.addEventListener('keypress', (e) => { if(e.key === 'Enter') handleAuth(); });
-authEmail.addEventListener('keypress', (e) => { if(e.key === 'Enter') authPassword.focus(); });
 
-// Logout
-document.getElementById('logoutBtn').addEventListener('click', async () => {
-  await supabaseClient.auth.signOut();
-  window.location.reload();
-});
+document.getElementById('logoutBtn').addEventListener('click', async () => { await supabaseClient.auth.signOut(); window.location.reload(); });
 
-// ตรวจสอบ Session (แก้ไขให้ปิดวงเล็บถูกต้อง)
 supabaseClient.auth.onAuthStateChange((event, session) => {
   if (session) {
-    currentUser = session.user;
-    authModal.classList.add('hidden');
-    document.getElementById('ui').classList.add('on');
-    loadData();
+    currentUser = session.user; authModal.classList.add('hidden'); document.getElementById('ui').classList.add('on'); loadData();
   } else {
-    currentUser = null;
-    authModal.classList.remove('hidden');
-    document.getElementById('ui').classList.remove('on');
+    currentUser = null; authModal.classList.remove('hidden'); document.getElementById('ui').classList.remove('on');
   }
 });
 
-// Load Data
+// Navigation Tab System
+document.querySelectorAll('.nav-link').forEach(link => {
+  link.addEventListener('click', (e) => {
+    e.preventDefault();
+    document.querySelectorAll('.nav-link').forEach(l => l.classList.remove('active'));
+    document.querySelectorAll('.view-section').forEach(v => v.classList.remove('active'));
+    e.target.classList.add('active');
+    document.getElementById(e.target.dataset.target).classList.add('active');
+    if (e.target.dataset.target === 'view-stats') renderChart(); // อัปเดตกราฟเมื่อเปิดแท็บสถิติ
+  });
+});
+
+/* ============================================================
+   2. LOAD DATA (Transactions & Goal)
+   ============================================================ */
 async function loadData() {
   if (!currentUser) return;
-  const { data, error } = await supabaseClient.from('transactions').select('*').order('created_at', { ascending: false });
-  if (error) { console.error('Error loading data:', error); return; }
   
-  state.transactions = data.map(t => ({
-    id: t.id, desc: t.desc_text, amount: Number(t.amount),
-    type: t.type, category: t.category, slip: t.slip, date: t.date
-  }));
-  
-  try {
-    const goalStr = localStorage.getItem('goal_' + currentUser.id);
-    state.goal = goalStr ? JSON.parse(goalStr) : null;
-  } catch(e){ state.goal = null; }
+  // Load Transactions
+  const { data: txs, error: txError } = await supabaseClient.from('transactions').select('*').order('created_at', { ascending: false });
+  if (!txError && txs) {
+    state.transactions = txs.map(t => ({
+      id: t.id, desc: t.desc_text, amount: Number(t.amount),
+      type: t.type, category: t.category, account: t.account || 'เงินสด', slip: t.slip, date: t.date
+    }));
+  }
+
+  // Load Goal
+  const { data: goals, error: goalError } = await supabaseClient.from('goals').select('*').eq('user_id', currentUser.id).single();
+  if (!goalError && goals) {
+    state.goal = { name: goals.name, target: Number(goals.target_amount), saved: Number(goals.saved_amount) };
+  } else {
+    state.goal = null;
+  }
   
   render();
 }
 
 /* ============================================================
-   2. RECEIPT UPLOAD & OCR
+   3. RENDER UI
    ============================================================ */
-let currentSlipData = null;
-const slipInput = document.getElementById('slipInput');
-const slipPreview = document.getElementById('slipPreview');
-const slipImg = document.getElementById('slipImg');
-const slipHint = document.getElementById('slipHint');
-const slipClear = document.getElementById('slipClear');
-const ocrBtn = document.getElementById('ocrBtn');
-const ocrStatus = document.getElementById('ocrStatus');
-
-function resetSlip(){
-  currentSlipData = null;
-  slipPreview.classList.remove('show');
-  slipImg.src = '';
-  slipInput.value = '';
-  slipHint.textContent = 'ยังไม่ได้แนบรูป';
-  ocrBtn.classList.remove('show');
-  ocrStatus.classList.remove('show', 'ok', 'err');
-  ocrStatus.innerHTML = '';
-}
-
-slipInput.addEventListener('change', function(e){
-  const file = e.target.files[0];
-  if (!file) return;
-  if (file.size > 3 * 1024 * 1024) { alert('รูปใหญ่เกิน 3MB'); resetSlip(); return; }
-  const reader = new FileReader();
-  reader.onload = function(ev){
-    const img = new Image();
-    img.onload = function(){
-      const maxW = 800, maxH = 1200;
-      let w = img.width, h = img.height;
-      if (w > maxW || h > maxH){ const r = Math.min(maxW/w, maxH/h); w = Math.round(w*r); h = Math.round(h*r); }
-      const cv = document.createElement('canvas'); cv.width = w; cv.height = h;
-      const ctx = cv.getContext('2d'); ctx.drawImage(img, 0, 0, w, h);
-      currentSlipData = cv.toDataURL('image/jpeg', 0.7);
-      slipImg.src = currentSlipData;
-      slipPreview.classList.add('show');
-      slipHint.textContent = 'แนบแล้ว · ' + (file.size/1024).toFixed(0) + ' KB';
-      ocrBtn.classList.add('show');
-    };
-    img.src = ev.target.result;
-  };
-  reader.readAsDataURL(file);
-});
-slipClear.addEventListener('click', resetSlip);
-
-let ocrWorker = null;
-async function runOCR(){
-  if (!currentSlipData) return;
-  ocrBtn.disabled = true;
-  ocrStatus.className = 'ocr-status show';
-  ocrStatus.innerHTML = '<svg class="ico" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span>กำลังอ่านสลิป...</span>';
-  try {
-    if (!ocrWorker) ocrWorker = await Tesseract.createWorker(['tha', 'eng']);
-    const { data } = await ocrWorker.recognize(currentSlipData);
-    const text = data.text || '';
-    const result = extractAmount(text);
-    
-    if (result){
-      document.getElementById('amount').value = result.amount;
-      ocrStatus.className = 'ocr-status show ok';
-      ocrStatus.innerHTML = '<svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8.5 12.5 2.5 2.5 4.5-5"/></svg><span>พบจำนวนเงิน <span class="amount-found">' + result.amount.toLocaleString('th-TH',{minimumFractionDigits:2}) + ' ฿</span></span>';
-      if (/เงินเข้า|รับเงิน|รับโอน|โอนเข้า|credited|received/i.test(text)) document.getElementById('type').value = 'income';
-    } else {
-      ocrStatus.className = 'ocr-status show err';
-      ocrStatus.innerHTML = '<svg class="ico" viewBox="0 0 24 24"><path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg><span>อ่านข้อความได้แต่หาจำนวนเงินไม่เจอ</span>';
-    }
-  } catch(err){
-    ocrStatus.className = 'ocr-status show err';
-    ocrStatus.innerHTML = '<svg class="ico" viewBox="0 0 24 24"><path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg><span>สแกนไม่สำเร็จ</span>';
-  } finally { ocrBtn.disabled = false; }
-}
-document.getElementById('ocrBtn').addEventListener('click', runOCR);
-
-function extractAmount(text){
-  if (!text) return null;
-  const clean = text.replace(/,(?=\d{3})/g, '');
-  const candidates = [];
-  let m;
-  const reBaht = /(\d{1,3}(?:\.\d{1,2})|\d+(?:\.\d{1,2})?)\s*(?:บาท|THB|฿)/gi;
-  while ((m = reBaht.exec(clean)) !== null){ const v = parseFloat(m[1]); if(v>0&&v<1e9) candidates.push({v,score:3}); }
-  const reLabel = /(?:จำนวนเงิน|ยอดเงิน|ยอดโอน|ยอดชำระ|ยอดรวม|รวมทั้งสิ้น|total|amount|paid)\s*[:：]?\s*(\d+(?:\.\d{1,2})?)/gi;
-  while ((m = reLabel.exec(clean)) !== null){ const v = parseFloat(m[1]); if(v>0&&v<1e9) candidates.push({v,score:5}); }
-  const reDec = /\b(\d{2,}(?:\.\d{2}))\b/g;
-  while ((m = reDec.exec(clean)) !== null){ const v = parseFloat(m[1]); if(v>0&&v<1e9) candidates.push({v,score:2}); }
-  if (!candidates.length) return null;
-  candidates.sort((a,b) => (b.score - a.score) || (b.v - a.v));
-  return { amount: candidates[0].v };
-}
-
-/* ============================================================
-   3. TRANSACTION & RENDER
-   ============================================================ */
-document.getElementById('txForm').addEventListener('submit', async e => {
-  e.preventDefault();
-  if (!currentUser) return;
-  const saveBtn = document.getElementById('saveBtn');
-  const desc = document.getElementById('desc').value.trim();
-  const amount = parseFloat(document.getElementById('amount').value);
-  const type = document.getElementById('type').value;
-  const category = document.getElementById('category').value;
-  if (!desc || !(amount > 0)) return;
-
-  saveBtn.disabled = true;
-  saveBtn.textContent = 'กำลังบันทึก...';
-
-  const { error } = await supabaseClient.from('transactions').insert([{
-    user_id: currentUser.id, desc_text: desc, amount, type, category,
-    slip: currentSlipData, date: new Date().toLocaleString('th-TH',{dateStyle:'short',timeStyle:'short'})
-  }]).select();
-
-  saveBtn.disabled = false;
-  saveBtn.innerHTML = '<svg class="ico" viewBox="0 0 24 24"><path d="M5 12l4 4L19 6"/></svg> บันทึก';
-
-  if (error) { alert('เกิดข้อผิดพลาด: ' + error.message); return; }
-  e.target.reset(); resetSlip(); loadData();
-});
-
-async function deleteTx(id){
-  if (!confirm('ลบรายการนี้?')) return;
-  const { error } = await supabaseClient.from('transactions').delete().eq('id', id);
-  if (error) { alert('ลบไม่สำเร็จ: ' + error.message); return; }
-  state.transactions = state.transactions.filter(t => t.id !== id); render();
-}
-window.deleteTx = deleteTx;
-
-document.getElementById('setGoalBtn').addEventListener('click', () => {
-  const name = document.getElementById('goalName').value.trim() || 'เป้าหมายของฉัน';
-  const amount = parseFloat(document.getElementById('goalAmount').value);
-  if (!(amount > 0)) { alert('กรุณากรอกจำนวนเป้าหมาย'); return; }
-  state.goal = { name, amount };
-  localStorage.setItem('goal_' + currentUser.id, JSON.stringify(state.goal));
-  render();
-});
-
 function render(){
   if (!state) return;
   let income = 0, expense = 0;
@@ -564,23 +452,22 @@ function render(){
   document.getElementById('totalExpense').textContent = fmt(expense);
   document.getElementById('balance').textContent = fmt(balance);
 
+  // Render Goal UI
   const gd = document.getElementById('goalDisplay');
   const ng = document.getElementById('noGoal');
   if (state.goal){
     gd.style.display = 'block'; ng.style.display = 'none';
-    document.getElementById('goalName').value = state.goal.name;
-    document.getElementById('goalAmount').value = state.goal.amount;
-    const pct = Math.min(100, Math.max(0, (balance / state.goal.amount) * 100));
-    document.getElementById('goalLabel').innerHTML = '<svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none"/></svg>' + esc(state.goal.name);
-    document.getElementById('goalPercent').textContent = pct.toFixed(1) + '%';
-    const bar = document.getElementById('goalBar');
-    bar.style.width = pct + '%';
-    bar.classList.toggle('done', pct >= 100);
-    document.getElementById('goalText').textContent = fmt(Math.max(0, balance)) + ' / ' + fmt(state.goal.amount);
+    const pct = Math.min(100, Math.max(0, (state.goal.saved / state.goal.target) * 100));
+    document.getElementById('goalLabel').innerHTML = esc(state.goal.name);
+    document.getElementById('goalPercent').textContent = `ความคืบหน้า: ${pct.toFixed(1)}%`;
+    document.getElementById('goalBar').style.width = pct + '%';
+    document.getElementById('goalBar').classList.toggle('done', pct >= 100);
+    document.getElementById('goalText').textContent = `${fmt(state.goal.saved)} / ${fmt(state.goal.target)}`;
   } else {
     gd.style.display = 'none'; ng.style.display = 'block';
   }
 
+  // Render Transactions List
   const filter = document.getElementById('filterType').value;
   const list = document.getElementById('txList');
   const items = state.transactions.filter(t => filter === 'all' ? true : t.type === filter);
@@ -595,50 +482,245 @@ function render(){
       ${icon}
       <div class="tx-info">
         <div class="tx-desc">${esc(t.desc)}</div>
-        <div class="tx-cat">${esc(t.category)} · ${t.date}</div>
+        <div class="tx-cat">${esc(t.category)} · ${esc(t.account)} · ${t.date}</div>
       </div>
       <div class="tx-amount ${isIn?'in':'out'}">${isIn?'+':'-'}${fmt(t.amount)}</div>
       <button class="del-btn" onclick="deleteTx('${t.id}')" title="ลบ"><svg class="ico" viewBox="0 0 24 24"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14M10 11v5M14 11v5"/></svg></button>
     </li>`;
   }).join('');
 }
-const fmt = n => n.toLocaleString('th-TH',{maximumFractionDigits:2}) + ' ฿';
-const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-document.getElementById('filterType').addEventListener('change', render);
 
 /* ============================================================
-   4. LIGHTBOX & QUICK ADD
+   4. SAVE & DELETE TRANSACTIONS
    ============================================================ */
-window.openLightbox = function(src){
-  document.getElementById('lightboxImg').src = src;
-  document.getElementById('lightbox').classList.add('show');
-};
-document.getElementById('lightbox').addEventListener('click', function(){ this.classList.remove('show'); });
-document.getElementById('quickAdd').addEventListener('click', () => {
-  document.getElementById('hero').scrollTo({ top: 200, behavior: 'smooth' });
-  setTimeout(() => document.getElementById('desc').focus(), 400);
+document.getElementById('txForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  if (!currentUser) return;
+  const saveBtn = document.getElementById('saveBtn');
+  const desc = document.getElementById('desc').value.trim();
+  const amount = parseFloat(document.getElementById('amount').value);
+  const type = document.getElementById('type').value;
+  const category = document.getElementById('category').value;
+  const account = document.getElementById('account').value;
+  
+  if (!desc || !(amount > 0)) return;
+
+  saveBtn.disabled = true; saveBtn.textContent = 'กำลังบันทึก...';
+  const { error } = await supabaseClient.from('transactions').insert([{
+    user_id: currentUser.id, desc_text: desc, amount, type, category, account,
+    slip: currentSlipData, date: new Date().toLocaleString('th-TH',{dateStyle:'short',timeStyle:'short'})
+  }]).select();
+  saveBtn.disabled = false;
+  saveBtn.innerHTML = '<svg class="ico" viewBox="0 0 24 24"><path d="M5 12l4 4L19 6"/></svg> บันทึก';
+
+  if (error) { alert('เกิดข้อผิดพลาด: ' + error.message); return; }
+  e.target.reset(); resetSlip(); loadData();
+});
+
+async function deleteTx(id){
+  if (!confirm('ลบรายการนี้?')) return;
+  const { error } = await supabaseClient.from('transactions').delete().eq('id', id);
+  if (error) { alert('ลบไม่สำเร็จ: ' + error.message); return; }
+  loadData();
+}
+window.deleteTx = deleteTx;
+
+/* ============================================================
+   5. GOAL SYSTEM
+   ============================================================ */
+document.getElementById('setGoalBtn').addEventListener('click', async () => {
+  const name = document.getElementById('goalName').value.trim();
+  const target = parseFloat(document.getElementById('goalAmount').value);
+  if (!name || !(target > 0)) { alert('กรุณากรอกชื่อและจำนวนเป้าหมาย'); return; }
+
+  const { error } = await supabaseClient.from('goals').upsert({
+    user_id: currentUser.id, name, target_amount: target, saved_amount: state.goal ? state.goal.saved : 0
+  }, { onConflict: 'user_id' });
+
+  if (error) { alert('บันทึกเป้าหมายไม่สำเร็จ: ' + error.message); return; }
+  loadData();
+});
+
+document.getElementById('addFundBtn').addEventListener('click', async () => {
+  if (!state.goal) return;
+  const amount = parseFloat(prompt('ระบุจำนวนเงินที่ต้องการฝากเข้าเป้าหมาย (บาท):'));
+  if (!amount || amount <= 0) return;
+
+  const newSaved = state.goal.saved + amount;
+  const { error } = await supabaseClient.from('goals').update({ saved_amount: newSaved }).eq('user_id', currentUser.id);
+  if (error) { alert('อัปเดตไม่สำเร็จ: ' + error.message); return; }
+  loadData();
 });
 
 /* ============================================================
-   5. AMBIENT YOUTUBE MUSIC
+   6. DASHBOARD STATISTICS (Chart.js)
    ============================================================ */
-const YT_VIDEO_ID = 'NBWxhdCgNyE';
-let ytPlayer = null, ytReady = false;
-(function loadYT(){
-  const tag = document.createElement('script');
-  tag.src = 'https://www.youtube.com/iframe_api';
-  const first = document.getElementsByTagName('script')[0];
-  first.parentNode.insertBefore(tag, first);
-})();
-window.onYouTubeIframeAPIReady = function(){
-  ytPlayer = new YT.Player('ytPlayer', {
-    height: '1', width: '1', videoId: YT_VIDEO_ID,
-    playerVars: { autoplay: 1, mute: 1, loop: 1, playlist: YT_VIDEO_ID, controls: 0, disablekb: 1, fs: 0, modestbranding: 1, playsinline: 1 },
-    events: {
-      onReady: function(e){ ytReady = true; e.target.setVolume(35); e.target.mute(); e.target.playVideo(); },
-      onStateChange: function(e){ if (e.data === YT.PlayerState.ENDED) e.target.playVideo(); }
+function renderChart() {
+  const ctx = document.getElementById('accountChart').getContext('2d');
+  if (myChart) myChart.destroy(); // ลบกราฟเก่าทิ้งก่อนวาดใหม่
+
+  // นับจำนวนสลิปแยกตาม account
+  const counts = {};
+  state.transactions.forEach(t => {
+    if (t.type === 'expense') { // ดูเฉพาะรายจ่าย
+      counts[t.account] = (counts[t.account] || 0) + 1;
     }
   });
+
+  const labels = Object.keys(counts);
+  const dataValues = Object.values(counts);
+  
+  if (labels.length === 0) {
+    document.querySelector('.chart-container').innerHTML = '<div class="empty" style="height:100%;justify-content:center;">ยังไม่มีข้อมูลรายจ่ายให้แสดงสถิติ</div>';
+    return;
+  }
+
+  myChart = new Chart(ctx, {
+    type: 'doughnut',
+    data: {
+      labels: labels,
+      datasets: [{
+        data: dataValues,
+        backgroundColor: ['#9C7BE0','#FF7FB0','#F0A060','#7be0a8','#6E4FC8'],
+        borderWidth: 0,
+        hoverOffset: 10
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: {
+        legend: { position: 'right', labels: { color: '#f5efe2', font: { family: 'Manrope', size: 13 } } },
+        tooltip: {
+          callbacks: {
+            label: function(context) {
+              let total = context.dataset.data.reduce((a, b) => a + b, 0);
+              let percentage = Math.round((context.raw / total) * 100) + '%';
+              return ` ${context.label}: ${context.raw} สลิป (${percentage})`;
+            }
+          }
+        }
+      }
+    }
+  });
+}
+
+/* ============================================================
+   7. RECEIPT UPLOAD & AI OCR
+   ============================================================ */
+let currentSlipData = null;
+const slipInput = document.getElementById('slipInput');
+const slipPreview = document.getElementById('slipPreview');
+const slipImg = document.getElementById('slipImg');
+const slipHint = document.getElementById('slipHint');
+const slipClear = document.getElementById('slipClear');
+const ocrBtn = document.getElementById('ocrBtn');
+const ocrStatus = document.getElementById('ocrStatus');
+
+function resetSlip(){
+  currentSlipData = null; slipPreview.classList.remove('show'); slipImg.src = '';
+  slipInput.value = ''; slipHint.textContent = 'ยังไม่ได้แนบรูป';
+  ocrBtn.classList.remove('show'); ocrStatus.classList.remove('show', 'ok', 'err'); ocrStatus.innerHTML = '';
+}
+
+slipInput.addEventListener('change', function(e){
+  const file = e.target.files[0];
+  if (!file) return;
+  if (file.size > 3 * 1024 * 1024) { alert('รูปใหญ่เกิน 3MB'); resetSlip(); return; }
+  const reader = new FileReader();
+  reader.onload = function(ev){
+    const img = new Image();
+    img.onload = function(){
+      const maxW = 800, maxH = 1200; let w = img.width, h = img.height;
+      if (w > maxW || h > maxH){ const r = Math.min(maxW/w, maxH/h); w = Math.round(w*r); h = Math.round(h*r); }
+      const cv = document.createElement('canvas'); cv.width = w; cv.height = h;
+      const ctx = cv.getContext('2d'); ctx.drawImage(img, 0, 0, w, h);
+      currentSlipData = cv.toDataURL('image/jpeg', 0.7);
+      slipImg.src = currentSlipData; slipPreview.classList.add('show');
+      slipHint.textContent = 'แนบแล้ว · ' + (file.size/1024).toFixed(0) + ' KB'; ocrBtn.classList.add('show');
+    };
+    img.src = ev.target.result;
+  };
+  reader.readAsDataURL(file);
+});
+slipClear.addEventListener('click', resetSlip);
+
+let ocrWorker = null;
+async function runOCR(){
+  if (!currentSlipData) return;
+  ocrBtn.disabled = true;
+  ocrStatus.className = 'ocr-status show';
+  ocrStatus.innerHTML = '<svg class="ico" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span>AI กำลังอ่านสลิป...</span>';
+  try {
+    if (!ocrWorker) ocrWorker = await Tesseract.createWorker(['tha', 'eng']);
+    const { data } = await ocrWorker.recognize(currentSlipData);
+    const text = data.text || '';
+    const lowerText = text.toLowerCase();
+    
+    // 1. หาจำนวนเงิน
+    const result = extractAmount(text);
+    
+    // 2. เดาธนาคาร
+    let detectedAccount = 'ธนาคาร'; // ค่าเริ่มต้น
+    if (lowerText.includes('truemoney') || lowerText.includes('ทรูมันนี่') || lowerText.includes('wallet')) detectedAccount = 'TrueMoney';
+    else if (lowerText.includes('promptpay') || lowerText.includes('พร้อมเพย์')) detectedAccount = 'พร้อมเพย์';
+    else if (lowerText.includes('kbank') || lowerText.includes('กสิกร')) detectedAccount = 'ธนาคาร';
+    else if (lowerText.includes('scb') || lowerText.includes('ไทยพาณิชย์')) detectedAccount = 'ธนาคาร';
+    else if (lowerText.includes('krungthai') || lowerText.includes('กรุงไทย')) detectedAccount = 'ธนาคาร';
+    else if (lowerText.includes('bbl') || lowerText.includes('กรุงเทพ')) detectedAccount = 'ธนาคาร';
+
+    let msg = [];
+    if (result) { document.getElementById('amount').value = result.amount; msg.push(`ยอด: ${result.amount.toLocaleString('th-TH')} ฿`); }
+    if (detectedAccount) { document.getElementById('account').value = detectedAccount; msg.push(`ช่องทาง: ${detectedAccount}`); }
+    
+    if (msg.length > 0) {
+      ocrStatus.className = 'ocr-status show ok';
+      ocrStatus.innerHTML = '<svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8.5 12.5 2.5 2.5 4.5-5"/></svg><span>AI ตรวจพบ: ' + msg.join(' | ') + '</span>';
+    } else {
+      ocrStatus.className = 'ocr-status show err';
+      ocrStatus.innerHTML = '<svg class="ico" viewBox="0 0 24 24"><path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg><span>AI อ่านไม่ออก กรุณากรอกเองครับ</span>';
+    }
+  } catch(err){
+    ocrStatus.className = 'ocr-status show err';
+    ocrStatus.innerHTML = '<svg class="ico" viewBox="0 0 24 24"><path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg><span>สแกนไม่สำเร็จ</span>';
+  } finally { ocrBtn.disabled = false; }
+}
+document.getElementById('ocrBtn').addEventListener('click', runOCR);
+
+function extractAmount(text){
+  if (!text) return null;
+  const clean = text.replace(/,(?=\d{3})/g, '');
+  const candidates = []; let m;
+  const reBaht = /(\d{1,3}(?:\.\d{1,2})|\d+(?:\.\d{1,2})?)\s*(?:บาท|THB|฿)/gi;
+  while ((m = reBaht.exec(clean)) !== null){ const v = parseFloat(m[1]); if(v>0&&v<1e9) candidates.push({v,score:3}); }
+  const reLabel = /(?:จำนวนเงิน|ยอดเงิน|ยอดโอน|ยอดชำระ|ยอดรวม|รวมทั้งสิ้น|total|amount|paid)\s*[:：]?\s*(\d+(?:\.\d{1,2})?)/gi;
+  while ((m = reLabel.exec(clean)) !== null){ const v = parseFloat(m[1]); if(v>0&&v<1e9) candidates.push({v,score:5}); }
+  const reDec = /\b(\d{2,}(?:\.\d{2}))\b/g;
+  while ((m = reDec.exec(clean)) !== null){ const v = parseFloat(m[1]); if(v>0&&v<1e9) candidates.push({v,score:2}); }
+  if (!candidates.length) return null;
+  candidates.sort((a,b) => (b.score - a.score) || (b.v - a.v));
+  return { amount: candidates[0].v };
+}
+
+/* ============================================================
+   8. MISC (Utils, Lightbox, Quick Add, Audio, BG FX)
+   ============================================================ */
+const fmt = n => n.toLocaleString('th-TH',{maximumFractionDigits:2}) + ' ฿';
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+window.openLightbox = function(src){ document.getElementById('lightboxImg').src = src; document.getElementById('lightbox').classList.add('show'); };
+document.getElementById('lightbox').addEventListener('click', function(){ this.classList.remove('show'); });
+document.getElementById('quickAdd').addEventListener('click', () => {
+  document.querySelector('[data-target="view-ledger"]').click();
+  setTimeout(() => document.getElementById('desc').focus(), 400);
+});
+document.getElementById('filterType').addEventListener('change', render);
+
+/* Audio */
+const YT_VIDEO_ID = 'NBWxhdCgNyE'; let ytPlayer = null, ytReady = false;
+(function loadYT(){ const tag = document.createElement('script'); tag.src = 'https://www.youtube.com/iframe_api'; const first = document.getElementsByTagName('script')[0]; first.parentNode.insertBefore(tag, first); })();
+window.onYouTubeIframeAPIReady = function(){
+  ytPlayer = new YT.Player('ytPlayer', { height: '1', width: '1', videoId: YT_VIDEO_ID, playerVars: { autoplay: 1, mute: 1, loop: 1, playlist: YT_VIDEO_ID, controls: 0, disablekb: 1, fs: 0, modestbranding: 1, playsinline: 1 }, events: { onReady: function(e){ ytReady = true; e.target.setVolume(35); e.target.mute(); e.target.playVideo(); }, onStateChange: function(e){ if (e.data === YT.PlayerState.ENDED) e.target.playVideo(); } } });
 };
 document.getElementById('sound').addEventListener('click', function(){
   const btn = this, wasOn = btn.getAttribute('aria-pressed') === 'true';
@@ -647,102 +729,60 @@ document.getElementById('sound').addEventListener('click', function(){
   else { ytPlayer.unMute(); ytPlayer.setVolume(35); ytPlayer.playVideo(); btn.setAttribute('aria-pressed', 'true'); }
 });
 
-/* ============================================================
-   6. BACKGROUND FX
-   ============================================================ */
+/* BG FX (Petals & Canopy) */
 (function petals(){
   const canvas = document.getElementById('petals'), ctx = canvas.getContext('2d');
   const DPR = Math.min(window.devicePixelRatio || 1, 2); let W, H;
   const COLORS = [['#c93a7c','#ffc2de'],['#d8466e','#ffd0d9'],['#7c4ad0','#e0cbff'],['#e2804a','#ffdcb4'],['#b0378f','#ffb3e0']];
   const SPRITES = [], BLURS = [0, 1.5, 4, 8], PETAL_SIZE = 64, PAD = 20;
-  function makePetal(c1, c2){
-    const size = PETAL_SIZE + PAD*2; const cv = document.createElement('canvas');
-    cv.width = cv.height = size; const g = cv.getContext('2d');
-    g.translate(size/2, size/2); g.beginPath(); const s = PETAL_SIZE;
-    g.moveTo(0, -0.5*s); g.bezierCurveTo(0.5*s, -0.35*s, 0.5*s, 0.35*s, 0, 0.5*s); g.bezierCurveTo(-0.5*s, 0.35*s, -0.5*s, -0.35*s, 0, -0.5*s); g.closePath();
-    const grad = g.createLinearGradient(0, -0.5*s, 0, 0.5*s); grad.addColorStop(0, c1); grad.addColorStop(1, c2); g.fillStyle = grad; g.fill(); return cv;
-  }
-  COLORS.forEach(([c1,c2]) => {
-    const base = makePetal(c1,c2);
-    BLURS.forEach(b => {
-      const cv = document.createElement('canvas'); cv.width = cv.height = base.width;
-      const g = cv.getContext('2d'); if (b > 0) g.filter = `blur(${b}px)`; g.drawImage(base, 0, 0); SPRITES.push(cv);
-    });
-  });
+  function makePetal(c1, c2){ const size = PETAL_SIZE + PAD*2; const cv = document.createElement('canvas'); cv.width = cv.height = size; const g = cv.getContext('2d'); g.translate(size/2, size/2); g.beginPath(); const s = PETAL_SIZE; g.moveTo(0, -0.5*s); g.bezierCurveTo(0.5*s, -0.35*s, 0.5*s, 0.35*s, 0, 0.5*s); g.bezierCurveTo(-0.5*s, 0.35*s, -0.5*s, -0.35*s, 0, -0.5*s); g.closePath(); const grad = g.createLinearGradient(0, -0.5*s, 0, 0.5*s); grad.addColorStop(0, c1); grad.addColorStop(1, c2); g.fillStyle = grad; g.fill(); return cv; }
+  COLORS.forEach(([c1,c2]) => { const base = makePetal(c1,c2); BLURS.forEach(b => { const cv = document.createElement('canvas'); cv.width = cv.height = base.width; const g = cv.getContext('2d'); if (b > 0) g.filter = `blur(${b}px)`; g.drawImage(base, 0, 0); SPRITES.push(cv); }); });
   let petals = []; const pointer = { x: .5, y: .5, tx: .5, ty: .5 }; let layerAlpha = 0;
-  function resize(){
-    W = window.innerWidth; H = window.innerHeight; canvas.width = W * DPR; canvas.height = H * DPR;
-    canvas.style.width = W+'px'; canvas.style.height = H+'px'; ctx.setTransform(DPR,0,0,DPR,0,0);
-    const count = Math.max(30, Math.min(80, Math.floor(W*H/18000))); petals = Array.from({length: count}, () => spawn(true));
-  }
-  function spawn(initial){
-    const z = Math.random();
-    return { x: Math.random()*W, y: initial ? Math.random()*H : -60 - Math.random()*270, z, size: 9 + z*z*44, vy: 18 + z*46 + Math.random()*10, swayAmp: 14 + Math.random()*30, swayFreq: 0.5 + Math.random()*0.9, swayPhase: Math.random()*Math.PI*2, spin: (Math.random()-0.5)*1.6, angle: Math.random()*Math.PI*2, flipSpeed: 1.2 + Math.random()*2.2, flipPhase: Math.random()*Math.PI*2, colorIdx: Math.floor(Math.random()*COLORS.length) };
-  }
+  function resize(){ W = window.innerWidth; H = window.innerHeight; canvas.width = W * DPR; canvas.height = H * DPR; canvas.style.width = W+'px'; canvas.style.height = H+'px'; ctx.setTransform(DPR,0,0,DPR,0,0); const count = Math.max(30, Math.min(80, Math.floor(W*H/18000))); petals = Array.from({length: count}, () => spawn(true)); }
+  function spawn(initial){ const z = Math.random(); return { x: Math.random()*W, y: initial ? Math.random()*H : -60 - Math.random()*270, z, size: 9 + z*z*44, vy: 18 + z*46 + Math.random()*10, swayAmp: 14 + Math.random()*30, swayFreq: 0.5 + Math.random()*0.9, swayPhase: Math.random()*Math.PI*2, spin: (Math.random()-0.5)*1.6, angle: Math.random()*Math.PI*2, flipSpeed: 1.2 + Math.random()*2.2, flipPhase: Math.random()*Math.PI*2, colorIdx: Math.floor(Math.random()*COLORS.length) }; }
   function blurIdx(z){ if (z > .88) return 3; if (z > .72) return 2; if (z < .12) return 1; return 0; }
   let last = performance.now();
   function frame(now){
     const dt = Math.min((now - last) / 1000, 0.05); last = now;
-    pointer.x += (pointer.tx - pointer.x) * Math.min(1, dt*3); pointer.y += (pointer.ty - pointer.y) * Math.min(1, dt*3);
-    layerAlpha += (1 - layerAlpha) * Math.min(1, dt*1.2);
+    pointer.x += (pointer.tx - pointer.x) * Math.min(1, dt*3); pointer.y += (pointer.ty - pointer.y) * Math.min(1, dt*3); layerAlpha += (1 - layerAlpha) * Math.min(1, dt*1.2);
     ctx.clearRect(0, 0, W, H);
     for (const p of petals){
       const px = -(pointer.x - .5) * 60 * (.2 + p.z); const py = -(pointer.y - .5) * 34 * (.2 + p.z);
-      p.swayPhase += p.swayFreq * dt; p.angle += p.spin * dt; p.flipPhase += p.flipSpeed * dt;
-      p.x += Math.cos(p.swayPhase) * p.swayAmp * dt; p.y += p.vy * dt;
+      p.swayPhase += p.swayFreq * dt; p.angle += p.spin * dt; p.flipPhase += p.flipSpeed * dt; p.x += Math.cos(p.swayPhase) * p.swayAmp * dt; p.y += p.vy * dt;
       if (p.y > H + 40 || p.x < -80 || p.x > W + 80){ Object.assign(p, spawn(false)); continue; }
-      const flip = Math.abs(Math.cos(p.flipPhase)); const scaleX = 0.25 + 0.75 * flip;
-      const alpha = (0.6 + p.z*.4) * (0.55 + 0.45*flip) * layerAlpha; if (alpha < 0.02) continue;
+      const flip = Math.abs(Math.cos(p.flipPhase)); const scaleX = 0.25 + 0.75 * flip; const alpha = (0.6 + p.z*.4) * (0.55 + 0.45*flip) * layerAlpha; if (alpha < 0.02) continue;
       const sprite = SPRITES[p.colorIdx*4 + blurIdx(p.z)]; const s = p.size;
       ctx.save(); ctx.globalAlpha = alpha; ctx.translate(p.x + px, p.y + py); ctx.rotate(p.angle); ctx.scale(scaleX, 1);
       ctx.drawImage(sprite, -s/2 - PAD/2, -s/2 - PAD/2, (sprite.width / PETAL_SIZE) * s, (sprite.height / PETAL_SIZE) * s); ctx.restore();
     }
     requestAnimationFrame(frame);
   }
-  window.addEventListener('resize', resize);
-  window.addEventListener('pointermove', e => { pointer.tx = e.clientX / W; pointer.ty = e.clientY / H; });
-  resize(); requestAnimationFrame(frame);
+  window.addEventListener('resize', resize); window.addEventListener('pointermove', e => { pointer.tx = e.clientX / W; pointer.ty = e.clientY / H; }); resize(); requestAnimationFrame(frame);
 })();
 (function canopy(){
-  const container = document.querySelector('.js-canvas-container');
-  const canvas = document.createElement('canvas');
-  canvas.style.cssText = 'display:block;width:100%;height:100%;transform:scaleY(-1);'; container.appendChild(canvas);
+  const container = document.querySelector('.js-canvas-container'); const canvas = document.createElement('canvas'); canvas.style.cssText = 'display:block;width:100%;height:100%;transform:scaleY(-1);'; container.appendChild(canvas);
   const ctx = canvas.getContext('2d'); const DPR = Math.min(window.devicePixelRatio || 1, 2); let W, H;
   const PALETTE = { lilac: ['#9C7BE0','#DCC8FF'], violet: ['#6E4FC8','#9C7BE0'], rose: ['#D8466E','#FF7FB0'], pink: ['#FF7FB0','#FFC2DE'], peach: ['#F0A060','#FFD8A8'], wine: ['#762648','#4E2860'], bronze: ['#703E28','#4E2860'], plum: ['#4E2860','#762648'], spark: ['#FFC48C','#FFC48C'] };
   const KEYS = Object.keys(PALETTE); let points = []; const mouse = { x: .5, y: .5, ax: .5, ay: .5 };
-  function makePoints(){
-    const count = Math.floor(Math.min(1400, Math.max(500, W*H/1400))); points = [];
-    for (let i = 0; i < count; i++){
-      let x, y, tries = 0;
-      do { x = Math.random(); y = Math.random() * 0.65; tries++; } while (tries < 5 && x > 0.32 && x < 0.68 && y < 0.35);
-      const key = KEYS[Math.floor(Math.random()*KEYS.length)]; const [c1,c2] = PALETTE[key];
-      const isLeaf = key === 'wine' || key === 'bronze' || key === 'plum'; const isSpark = key === 'spark';
-      const size = isLeaf ? (2 + Math.random()*4) : isSpark ? (1.2 + Math.random()*1.8) : (3 + Math.random()*7);
-      points.push({ x, y, baseX: x, baseY: y, size, c1, c2, isLeaf, isSpark, phase: Math.random()*Math.PI*2, freq: 0.3 + Math.random()*1.2, sway: isLeaf ? 6 + Math.random()*10 : 3 + Math.random()*8, bright: Math.random()*0.5 + 0.5 });
-    }
-  }
+  function makePoints(){ const count = Math.floor(Math.min(1400, Math.max(500, W*H/1400))); points = []; for (let i = 0; i < count; i++){ let x, y, tries = 0; do { x = Math.random(); y = Math.random() * 0.65; tries++; } while (tries < 5 && x > 0.32 && x < 0.68 && y < 0.35); const key = KEYS[Math.floor(Math.random()*KEYS.length)]; const [c1,c2] = PALETTE[key]; const isLeaf = key === 'wine' || key === 'bronze' || key === 'plum'; const isSpark = key === 'spark'; const size = isLeaf ? (2 + Math.random()*4) : isSpark ? (1.2 + Math.random()*1.8) : (3 + Math.random()*7); points.push({ x, y, baseX: x, baseY: y, size, c1, c2, isLeaf, isSpark, phase: Math.random()*Math.PI*2, freq: 0.3 + Math.random()*1.2, sway: isLeaf ? 6 + Math.random()*10 : 3 + Math.random()*8, bright: Math.random()*0.5 + 0.5 }); } }
   function resize(){ W = window.innerWidth; H = window.innerHeight; canvas.width = W * DPR; canvas.height = H * DPR; ctx.setTransform(DPR,0,0,DPR,0,0); makePoints(); }
   let last = performance.now(), t = 0;
   function frame(now){
     const dt = Math.min((now - last)/1000, 0.05); last = now; t += dt;
     mouse.ax += (mouse.x - mouse.ax) * Math.min(1, dt*4); mouse.ay += (mouse.y - mouse.ay) * Math.min(1, dt*4);
-    ctx.clearRect(0, 0, W, H);
-    const mx = mouse.ax * W, my = mouse.ay * H, pushR = 140, pushR2 = pushR * pushR;
+    ctx.clearRect(0, 0, W, H); const mx = mouse.ax * W, my = mouse.ay * H, pushR = 140, pushR2 = pushR * pushR;
     for (const p of points){
-      const swayX = Math.sin(t*p.freq + p.phase) * p.sway; const swayY = Math.cos(t*p.freq*0.7 + p.phase) * p.sway * 0.4;
-      let x = p.baseX * W + swayX, y = p.baseY * H + swayY;
+      const swayX = Math.sin(t*p.freq + p.phase) * p.sway; const swayY = Math.cos(t*p.freq*0.7 + p.phase) * p.sway * 0.4; let x = p.baseX * W + swayX, y = p.baseY * H + swayY;
       const dx = x - mx, dy = y - my; const d2 = dx*dx + dy*dy; let touch = 0;
       if (d2 < pushR2){ const d = Math.sqrt(d2) || 1; const f = 1 - d/pushR; const push = f * f * 46; x += (dx/d) * push; y += (dy/d) * push; touch = f; }
       let alpha = p.bright * (1 + touch * 3); const size = p.size * (1 + touch * 1.5); const rad = size * 2.2;
-      const grad = ctx.createRadialGradient(x, y, 0, x, y, rad);
-      grad.addColorStop(0, hexA(p.c2, Math.min(1, alpha))); grad.addColorStop(0.45, hexA(p.c1, Math.min(1, alpha*0.6))); grad.addColorStop(1, hexA(p.c1, 0));
+      const grad = ctx.createRadialGradient(x, y, 0, x, y, rad); grad.addColorStop(0, hexA(p.c2, Math.min(1, alpha))); grad.addColorStop(0.45, hexA(p.c1, Math.min(1, alpha*0.6))); grad.addColorStop(1, hexA(p.c1, 0));
       ctx.fillStyle = grad; ctx.beginPath(); ctx.arc(x, y, rad, 0, Math.PI*2); ctx.fill();
     }
     requestAnimationFrame(frame);
   }
   function hexA(hex, a){ const n = parseInt(hex.slice(1), 16); return `rgba(${(n>>16)&255},${(n>>8)&255},${n&255},${a})`; }
-  window.addEventListener('resize', resize); window.addEventListener('pointermove', e => { mouse.x = e.clientX / W; mouse.y = 1 - e.clientY / H; });
-  resize(); requestAnimationFrame(frame);
+  window.addEventListener('resize', resize); window.addEventListener('pointermove', e => { mouse.x = e.clientX / W; mouse.y = 1 - e.clientY / H; }); resize(); requestAnimationFrame(frame);
 })();
 
 window.addEventListener('load', () => { setTimeout(() => { document.getElementById('loader').classList.add('gone'); }, 500); });
