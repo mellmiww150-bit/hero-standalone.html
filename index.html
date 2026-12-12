@@ -158,7 +158,7 @@
   .empty{text-align:center;opacity:.45;padding:calc(28*var(--u));font-size:calc(13*var(--u));letter-spacing:.05em;display:flex;flex-direction:column;align-items:center;gap:calc(8*var(--u));}
   .empty .ico{width:calc(28*var(--u));height:calc(28*var(--u));}
 
-  /* Music Toggle (Minimalist) */
+  /* Music Toggle */
   .music-btn{
     position:fixed;bottom:calc(40*var(--u));right:calc(44*var(--u));z-index:100;
     width:calc(50*var(--u));height:calc(50*var(--u));border-radius:50%;
@@ -179,21 +179,80 @@
   .lb-btn{background:rgba(255,255,255,.1);border:none;color:#fff;padding:10px 20px;border-radius:99px;cursor:pointer;font-family:inherit;font-weight:600;display:flex;align-items:center;gap:8px;transition:.2s;}
   .lb-btn:hover{background:rgba(255,255,255,.2);}
 
-  @media (max-width:820px){
+  /* ==========================================
+     📱 MOBILE RESPONSIVE (แก้ไข UI สำหรับมือถือ)
+     ========================================== */
+  @media (max-width: 820px) {
     :root{--u:1px;}
-    header{padding:18px 18px 0;} nav{gap:0;} nav a:not(.pill){display:none;}
-    .pill{height:40px;padding:0 16px;font-size:12px;} .logo{font-size:20px;}
-    .hero{width:calc(100vw - 32px);max-height:calc(100vh - 110px);padding:10px 4px;}
-    .headline{font-size:clamp(44px,14vw,72px);white-space:normal;} .cap{font-size:14px;margin-bottom:20px;}
-    .cards{grid-template-columns:1fr;gap:10px;margin-bottom:16px;} .card{padding:16px 18px;} .card .value{font-size:32px;}
-    .panel{padding:18px;margin-bottom:14px;border-radius:16px;} .panel h2{font-size:19px;margin-bottom:12px;}
-    #desc,#amount,#type,#category,#account{flex:1 1 100%;min-width:0;} button.submit{flex:1 1 100%;justify-content:center;}
-    .tx-list{max-height:280px;} .slip-preview{width:56px;height:56px;} .ocr-btn{font-size:11px;padding:8px 14px;}
-    .auth-box{padding:30px 20px;}
-    .goal-stats-grid{grid-template-columns:1fr;}
-    .music-btn{bottom:20px;right:20px;width:44px;height:44px;}
+    
+    /* Navbar */
+    header{padding:16px; flex-wrap:wrap; gap:10px;}
+    nav{width:100%; justify-content:space-between; gap:0; margin-top:8px;}
+    nav a{font-size:12px; letter-spacing:.1em;}
+    .pill{height:36px; padding:0 12px; font-size:11px;}
+    .btn-logout{padding:6px 12px; font-size:11px;}
+    .logo{font-size:22px;}
+
+    /* Hero Section */
+    .hero{width:100%; max-height:calc(100vh - 110px); padding:10px 16px; top:52%;}
+    .headline{font-size:clamp(40px,12vw,56px); white-space:normal; line-height:1.1; margin-bottom:4px;}
+    .cap{font-size:12px; margin-bottom:16px;}
+    
+    /* Cards */
+    .cards{grid-template-columns:1fr; gap:10px; margin-bottom:16px;}
+    .card{padding:16px 20px; flex-direction:row; display:flex; align-items:center; justify-content:space-between;}
+    .card .label{margin-bottom:0;}
+    .card .value{font-size:26px;}
+
+    /* Panels */
+    .panel{padding:16px; border-radius:16px; margin-bottom:16px;}
+    .panel h2{font-size:18px; margin-bottom:12px;}
+    
+    /* Forms */
+    .form-row{gap:8px; margin-bottom:8px;}
+    input, select { padding:10px 14px; font-size:13px; }
+    #desc, #amount, #type, #category, #account { flex: 1 1 100%; min-width: 0; }
+    button.submit { flex: 1 1 100%; justify-content:center; padding:12px; font-size:14px;}
+    
+    /* Slip & OCR */
+    .slip-upload { gap:8px; }
+    .slip-upload label.file-btn { padding:8px 14px; font-size:12px; }
+    .slip-preview { width:50px; height:50px; }
+    .ocr-btn { font-size:11px; padding:8px 12px; }
+    .ocr-status { font-size:11px; padding:8px 12px; }
+    
+    /* Transactions */
+    .tx-list{max-height:260px;}
+    .tx-item{padding:10px 4px; gap:8px;}
+    .tx-icon{width:36px; height:36px;}
+    .tx-desc{font-size:13px;}
+    .tx-cat{font-size:10px;}
+    .tx-amount{font-size:14px;}
+    .del-btn, .action-btn { padding:4px; }
+    .del-btn .ico, .action-btn .ico { width:14px; height:14px; }
+
+    /* Goal Section */
+    .goal-stats-grid{grid-template-columns:1fr; gap:10px;}
+    .goal-stat-box { display:flex; justify-content:space-between; align-items:center; padding:12px 16px;}
+    .goal-stat-box .lbl{margin-bottom:0;}
+    .goal-stat-box .val{font-size:22px;}
+    .goal-box { flex-direction:column; }
+    .goal-box input { width:100%; }
+    .goal-box button { width:100%; justify-content:center; }
+    
+    /* Chart */
+    .chart-container { height:250px; padding:10px; }
+
+    /* Music Btn */
+    .music-btn{bottom:16px; right:16px; width:44px; height:44px;}
+    .music-btn svg{width:20px; height:20px;}
   }
-  @media (prefers-reduced-motion:reduce){.loader span{animation:none;} .progress-bar,.card,.ui{transition:none;} .ocr-btn[disabled] .ico{animation:none;}}
+  
+  @media (prefers-reduced-motion:reduce){
+    .loader span{animation:none;} 
+    .progress-bar,.card,.ui{transition:none;} 
+    .ocr-btn[disabled] .ico{animation:none;}
+  }
 </style>
 </head>
 <body>
@@ -238,7 +297,7 @@
       <a class="nav-link" data-target="view-stats">Stats</a>
       <button class="btn-logout" id="logoutBtn">Log out</button>
       <button class="pill" id="quickAdd">
-        <svg class="ico" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg> Add entry
+        <svg class="ico" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg> Add
       </button>
     </nav>
   </header>
@@ -315,7 +374,7 @@
         <div id="goalDisplay" style="display:none;">
           <div class="goal-header"><div class="goal-title" id="goalLabel">ชื่อเป้าหมาย</div></div>
           <div class="goal-stats-grid">
-            <div class="goal-stat-box"><div class="lbl">เป้าหมายที่ตั้งไว้ (Target)</div><div class="val" id="goalTargetTxt">0 ฿</div></div>
+            <div class="goal-stat-box"><div class="lbl">เป้าหมาย (Target)</div><div class="val" id="goalTargetTxt">0 ฿</div></div>
             <div class="goal-stat-box saved"><div class="lbl">เก็บได้แล้ว (Saved)</div><div class="val" id="goalSavedTxt">0 ฿</div></div>
             <div class="goal-stat-box remain"><div class="lbl">ยังขาดอีก (Remaining)</div><div class="val" id="goalRemainTxt">0 ฿</div></div>
           </div>
@@ -369,7 +428,6 @@
 <!-- Firebase SDK (Module) -->
 <script type="module">
   import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
-  // ⚠️ นำเข้า sendEmailVerification เพิ่มเข้ามาด้วย
   import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, onAuthStateChanged, sendEmailVerification } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
   import { getFirestore, collection, addDoc, query, where, orderBy, getDocs, deleteDoc, doc, setDoc, getDoc, updateDoc } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
 
@@ -437,24 +495,17 @@
       try {
         if (isRegisterMode) {
           const userCredential = await createUserWithEmailAndPassword(auth, email, password);
-          // สั่งให้ Firebase ส่งอีเมลยืนยัน
           if (userCredential.user) {
             await sendEmailVerification(userCredential.user);
-            // เคลียร์ค่าและกลับไปหน้า Login
             authEmail.value = ''; authPassword.value = '';
             authMsg.textContent = 'สมัครสำเร็จ! กรุณาเช็คอีเมลเพื่อกดยืนยัน (ถ้าไม่เจอให้ดูใน Junk/Spam) แล้วค่อยกลับมาเข้าสู่ระบบ';
             authMsg.className = 'auth-msg ok';
-            
-            setTimeout(() => {
-              if(isRegisterMode) authToggleBtn.click(); // สลับกลับไปหน้า Login
-            }, 4000);
+            setTimeout(() => { if(isRegisterMode) authToggleBtn.click(); }, 4000);
           }
         } else {
           const userCredential = await signInWithEmailAndPassword(auth, email, password);
-          
-          // 🛑 ตรวจสอบว่ายืนยันอีเมลหรือยัง
           if (!userCredential.user.emailVerified) {
-            await signOut(auth); // บังคับให้ Logout
+            await signOut(auth); // บังคับ Logout ถ้ายังไม่ยืนยันอีเมล
             throw new Error('คุณยังไม่ได้ยืนยันอีเมล กรุณาคลิกลิงก์ในอีเมลก่อนเข้าสู่ระบบครับ');
           }
         }
@@ -473,10 +524,14 @@
     document.getElementById('logoutBtn').addEventListener('click', () => { signOut(auth); });
 
     onAuthStateChanged(auth, (user) => {
+      // ตรวจสอบเฉพาะว่ามี User และยืนยันอีเมลแล้วหรือไม่
       if (user && user.emailVerified) {
-        // อนุญาตให้เข้าใช้งานเฉพาะเมื่อยืนยันอีเมลแล้ว
         currentUser = user; authModal.classList.add('hidden'); document.getElementById('ui').classList.add('on'); loadData();
         if(ytPlayer && ytReady) { ytPlayer.mute(); ytPlayer.playVideo(); }
+      } else if (user && !user.emailVerified) {
+        // ถ้าล็อกอินค้างไว้แต่ยังไม่ยืนยัน ให้ Logout ออกไป
+        signOut(auth);
+        authModal.classList.remove('hidden'); document.getElementById('ui').classList.remove('on');
       } else {
         currentUser = null; authModal.classList.remove('hidden'); document.getElementById('ui').classList.remove('on');
       }
