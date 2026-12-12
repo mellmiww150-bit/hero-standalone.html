@@ -275,11 +275,13 @@
   <header>
     <a class="logo" href="#" aria-label="PROJ3CTX">PROJ<b>3</b>CTX</a>
     <nav aria-label="Main">
-      <a class="nav-link active" data-target="view-ledger">Ledger</a>
-      <a class="nav-link" data-target="view-goal">Goals</a>
-      <a class="nav-link" data-target="view-stats">Stats</a>
-      <a class="nav-link" data-target="view-faq">FAQ</a>
-      <a class="nav-link" id="nav-webhook" data-target="view-webhook" style="display:none; color:var(--lilac);">Webhook</a>
+      <!-- Navigation Tabs -->
+      <a class="nav-link active" onclick="switchTab('view-ledger', this)">Ledger</a>
+      <a class="nav-link" onclick="switchTab('view-goal', this)">Goals</a>
+      <a class="nav-link" onclick="switchTab('view-stats', this)">Stats</a>
+      <a class="nav-link" onclick="switchTab('view-faq', this)">FAQ</a>
+      <a class="nav-link" id="nav-webhook" onclick="switchTab('view-webhook', this)" style="display:none; color:var(--lilac);">Webhook</a>
+      
       <button class="btn-logout" id="logoutBtn">Log out</button>
       <button class="pill" id="quickAdd">
         <svg class="ico" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg> Add
@@ -566,6 +568,30 @@
     window.fmt = n => n.toLocaleString('th-TH',{maximumFractionDigits:2}) + ' ฿';
     window.esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
+    // ---- TAB NAVIGATION (FIXED) ----
+    window.switchTab = function(targetId, el) {
+      document.querySelectorAll('.nav-link').forEach(l => l.classList.remove('active'));
+      document.querySelectorAll('.view-section').forEach(v => v.classList.remove('active'));
+      
+      if(el) el.classList.add('active');
+      document.getElementById(targetId).classList.add('active');
+      
+      if (targetId === 'view-stats') renderChart();
+    };
+
+    // FAQ Toggle
+    window.toggleFaq = function(el) {
+      const item = el.parentElement;
+      const isOpen = item.classList.contains('open');
+      document.querySelectorAll('.faq-item').forEach(i => i.classList.remove('open'));
+      if (!isOpen) {
+        item.classList.add('open');
+        el.querySelector('span').textContent = '−';
+      } else {
+        el.querySelector('span').textContent = '+';
+      }
+    }
+
     async function sendDiscordLog(url, embeds) {
       if (!url || !url.startsWith('https://discord.com/api/webhooks/')) return;
       try {
@@ -593,19 +619,6 @@
       else if (/Linux/i.test(device)) device = '💻 Linux';
       
       return { ip, device };
-    }
-
-    // FAQ Toggle
-    window.toggleFaq = function(el) {
-      const item = el.parentElement;
-      const isOpen = item.classList.contains('open');
-      document.querySelectorAll('.faq-item').forEach(i => i.classList.remove('open'));
-      if (!isOpen) {
-        item.classList.add('open');
-        el.querySelector('span').textContent = '−';
-      } else {
-        el.querySelector('span').textContent = '+';
-      }
     }
 
     googleBtn.addEventListener('click', async () => {
@@ -640,7 +653,6 @@
         authModal.classList.add('hidden');
         document.getElementById('ui').classList.add('on');
         
-        // 1. โหลด Webhook
         const settingsRef = doc(db, "settings", "discord");
         const snap = await getDoc(settingsRef);
         if (snap.exists()) {
@@ -662,7 +674,6 @@
           document.getElementById('nav-webhook').style.display = 'none';
         }
 
-        // 2. แจ้งเตือน Login
         if (webhookLogin) {
           const info = await getClientInfo();
           await sendDiscordLog(webhookLogin, [{ 
@@ -674,7 +685,6 @@
           }]);
         }
 
-        // 3. โหลดข้อมูล
         await loadData();
         if(ytPlayer && ytReady) { ytPlayer.mute(); ytPlayer.playVideo(); }
 
@@ -712,18 +722,6 @@
         statusEl.textContent = 'เกิดข้อผิดพลาด: ' + err.message;
       }
     });
-
-    // --- FIX: Tab Navigation ---
-    window.switchTab = function(targetId, el) {
-      document.querySelectorAll('.nav-link').forEach(l => l.classList.remove('active'));
-      document.querySelectorAll('.view-section').forEach(v => v.classList.remove('active'));
-      el.classList.add('active');
-      document.getElementById(targetId).classList.add('active');
-      
-      if (targetId === 'view-stats') {
-        renderChart();
-      }
-    };
 
     async function loadData() {
       if (!currentUser) return;
@@ -888,19 +886,24 @@
     });
 
     window.renderChart = function() {
-      const ctx = document.getElementById('accountChart').getContext('2d');
+      if (!state || !state.transactions) return;
+      
+      const container = document.querySelector('.chart-container');
       if (myChart) myChart.destroy();
+      
       const counts = {};
       state.transactions.forEach(t => { if (t.type === 'expense') { counts[t.account] = (counts[t.account] || 0) + 1; } });
       const labels = Object.keys(counts); const dataValues = Object.values(counts);
+      
       if (labels.length === 0) { 
-        document.querySelector('.chart-container').innerHTML = '<div class="empty" style="height:100%;justify-content:center;">ยังไม่มีข้อมูลรายจ่ายให้แสดงสถิติ</div>'; 
+        container.innerHTML = '<div class="empty" style="height:100%;justify-content:center;">ยังไม่มีข้อมูลรายจ่ายให้แสดงสถิติ</div>'; 
         return; 
       }
-      document.querySelector('.chart-container').innerHTML = '<canvas id="accountChart"></canvas>';
-      const newCtx = document.getElementById('accountChart').getContext('2d');
       
-      myChart = new Chart(newCtx, {
+      container.innerHTML = '<canvas id="accountChart"></canvas>';
+      const ctx = document.getElementById('accountChart').getContext('2d');
+      
+      myChart = new Chart(ctx, {
         type: 'doughnut',
         data: { labels: labels, datasets: [{ data: dataValues, backgroundColor: ['#9C7BE0','#FF7FB0','#F0A060','#7be0a8','#6E4FC8'], borderWidth: 0, hoverOffset: 10 }] },
         options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'right', labels: { color: '#f5efe2', font: { family: 'Manrope', size: 13 } } }, tooltip: { callbacks: { label: function(context) { let total = context.dataset.data.reduce((a, b) => a + b, 0); let percentage = Math.round((context.raw / total) * 100) + '%'; return ` ${context.label}: ${context.raw} สลิป (${percentage})`; } } } } }
@@ -1019,7 +1022,7 @@
     });
 
     document.getElementById('quickAdd').addEventListener('click', () => {
-      document.querySelector('[data-target="view-ledger"]').click();
+      switchTab('view-ledger', document.querySelector('.nav-link'));
       setTimeout(() => document.getElementById('desc').focus(), 400);
     });
     document.getElementById('filterType').addEventListener('change', () => render());
