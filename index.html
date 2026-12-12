@@ -443,10 +443,15 @@
       
       authSubmitBtn.disabled = true; const originalText = authSubmitBtn.textContent; authSubmitBtn.textContent = 'กำลังดำเนินการ...'; authMsg.textContent = ''; authMsg.className = 'auth-msg';
       try {
-        if (isRegisterMode) {
-          await createUserWithEmailAndPassword(auth, email, password);
-          authMsg.textContent = 'สมัครสำเร็จ! เข้าสู่ระบบอัตโนมัติ...'; authMsg.className = 'auth-msg ok';
-        } else {
+             if (isRegisterMode) {
+        const userCredential = await createUserWithEmailAndPassword(auth, email, password);
+        // สั่งให้ Firebase ส่งอีเมลยืนยันไปยังที่อยู่นี้
+        if (userCredential.user) {
+          await sendEmailVerification(userCredential.user);
+          authMsg.textContent = 'สมัครสำเร็จ! กรุณาเช็คอีเมลเพื่อยืนยันตัวตน (ถ้าไม่เจอให้ดูใน Junk/Spam)';
+          authMsg.className = 'auth-msg ok';
+        }
+      } else {
           await signInWithEmailAndPassword(auth, email, password);
         }
       } catch (error) {
