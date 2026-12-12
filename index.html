@@ -452,8 +452,41 @@
             <input type="text" id="webhookSlipInput" placeholder="https://discord.com/api/webhooks/..." style="width:100%;">
             <p style="font-size:12px; opacity:.5; margin-top:4px;">สำหรับแจ้งเตือนเมื่อมีสลิปถูกแนบมา (พร้อมรูปภาพ)</p>
           </div>
+
+          <!-- ตั้งเวลา (Mockup ตามภาพที่ 5) -->
+          <div style="border-top:1px solid rgba(255,255,255,.1); padding-top:20px; margin-top:10px;">
+            <label style="font-size:14px; font-weight:600; display:block; margin-bottom:12px;">ตั้งเวลาแจ้งเตือนรายงาน</label>
+            
+            <div style="display:flex; gap:12px; margin-bottom:12px;">
+              <div style="flex:1;">
+                <label style="font-size:12px; opacity:.7;">เวลาส่ง</label>
+                <input type="time" value="23:59" style="width:100%; margin-top:4px;">
+              </div>
+              <div style="flex:2;">
+                <label style="font-size:12px; opacity:.7;">วันที่ต้องการแจ้งเตือน</label>
+                <div style="display:flex; gap:4px; margin-top:4px;">
+                  <button class="day-btn active">อา</button>
+                  <button class="day-btn active">จ</button>
+                  <button class="day-btn active">อ</button>
+                  <button class="day-btn active">พ</button>
+                  <button class="day-btn active">พฤ</button>
+                  <button class="day-btn active">ศ</button>
+                  <button class="day-btn active">ส</button>
+                </div>
+              </div>
+            </div>
+            
+            <div style="display:flex; gap:20px;">
+              <label style="font-size:13px; display:flex; align-items:center; gap:8px; cursor:pointer;">
+                <input type="checkbox" checked> รายงานรายจ่าย
+              </label>
+              <label style="font-size:13px; display:flex; align-items:center; gap:8px; cursor:pointer;">
+                <input type="checkbox" checked> รายงานรายรับ
+              </label>
+            </div>
+          </div>
           
-          <button class="submit" id="saveWebhooksBtn" style="margin-top:10px;">บันทึก</button>
+          <button class="submit" id="saveWebhooksBtn" style="margin-top:20px;">บันทึก</button>
         </div>
         
         <div id="webhookStatus" style="font-size:14px; margin-top:16px; font-weight:600; color:#7be0a8;"></div>
@@ -476,6 +509,11 @@
   </div>
   <img id="lightboxImg" alt="">
 </div>
+
+<style>
+  .day-btn{background:rgba(255,255,255,.1); border:1px solid rgba(255,255,255,.1); color:var(--cream); border-radius:50%; width:32px; height:32px; font-size:12px; cursor:pointer; transition:.2s;}
+  .day-btn.active{background:var(--cream); color:var(--dark); border-color:var(--cream);}
+</style>
 
 <!-- Firebase SDK (Module) -->
 <script type="module">
@@ -561,10 +599,7 @@
     window.toggleFaq = function(el) {
       const item = el.parentElement;
       const isOpen = item.classList.contains('open');
-      
-      // Close all others
       document.querySelectorAll('.faq-item').forEach(i => i.classList.remove('open'));
-      
       if (!isOpen) {
         item.classList.add('open');
         el.querySelector('span').textContent = '−';
