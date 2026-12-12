@@ -13,16 +13,12 @@
 <style>
   :root{--cream:#f5efe2;--dark:#151510;--lilac:#9C7BE0;--violet:#6E4FC8;--rose:#D8466E;--pink:#FF7FB0;--peach:#F0A060;--u: min(calc(100vw/1600), calc(100vh/900));}
   *{box-sizing:border-box;margin:0;padding:0;}
-  
-  /* ล็อกหน้าจอหลักไว้ (สำหรับ Desktop) */
   html,body{height:100%;overflow:hidden;background:#000;font-family:'Manrope',sans-serif;-webkit-font-smoothing:antialiased;color:var(--cream);}
   
-  /* Background Layers */
   #valley{position:fixed;inset:0;z-index:0;background:radial-gradient(circle at 50% 40%,#181224 0%,#0b0a12 55%,#000 100%);}
   #valley canvas{display:block;width:100%;height:100%;}
   #petals{position:fixed;inset:0;z-index:1;pointer-events:none;}
 
-  /* Main UI Wrapper */
   .ui{position:fixed;inset:0;z-index:2;pointer-events:none;opacity:0;transition:opacity 1.6s ease;}
   .ui.on{opacity:1;}
   .ui a, .ui button, .ui input, .ui select, .ui label{pointer-events:auto;}
@@ -34,12 +30,10 @@
   .auth-box::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,var(--lilac),transparent);opacity:.8;}
   .auth-box h2{font-family:'Antonio',sans-serif;font-size:36px;margin-bottom:6px;letter-spacing:.02em;}
   .auth-sub{font-size:13px;color:rgba(245,239,226,.5);margin-bottom:30px;letter-spacing:.05em;}
-  
   .btn-google{display:flex;align-items:center;justify-content:center;gap:12px;width:100%;padding:14px;background:var(--cream);color:var(--dark);border:none;border-radius:14px;font-size:16px;font-weight:600;font-family:inherit;cursor:pointer;transition:.3s;box-shadow:0 4px 15px rgba(0,0,0,.2);}
   .btn-google:hover{transform:translateY(-2px);box-shadow:0 8px 25px rgba(255,255,255,.15);}
   .btn-google:disabled{opacity:.7;cursor:wait;transform:none;}
   .btn-google svg{width:22px;height:22px;}
-  
   .auth-msg{font-size:13px;margin-top:16px;min-height:20px;font-weight:500;color:#ffb3c8;}
 
   /* Header / Nav */
@@ -180,19 +174,12 @@
   .lb-btn{background:rgba(255,255,255,.1);border:none;color:#fff;padding:10px 20px;border-radius:99px;cursor:pointer;font-family:inherit;font-weight:600;display:flex;align-items:center;gap:8px;transition:.2s;}
   .lb-btn:hover{background:rgba(255,255,255,.2);}
 
-  /* ==========================================
-     📱 MOBILE RESPONSIVE (ปลดล็อก Scroll 100%)
-     ========================================== */
+  /* Mobile */
   @media (max-width: 820px) {
     :root{--u:1px;}
-    
-    /* ปลดล็อก html, body ให้ Scroll ได้ */
     html, body { height: auto; overflow-y: auto; overflow-x: hidden; }
-    
-    /* ให้ .ui ไม่ล็อกหน้าจอ แต่เป็นตัวขยายความสูงตามเนื้อหา */
     .ui { position: relative; height: auto; min-height: 100vh; }
     
-    /* Header & Nav */
     header{position:relative; padding:16px; display:flex; flex-direction:column; align-items:flex-start; gap:12px; z-index:10;}
     nav{width:100%; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;}
     .nav-link { font-size:12px; letter-spacing:.1em;}
@@ -200,37 +187,29 @@
     .pill{height:34px; padding:0 14px; font-size:11px;}
     .logo{font-size:22px;}
 
-    /* Hero Section - ปลดล็อก absolute ทั้งหมด */
     .hero{position:relative; top:auto; left:auto; transform:none; width:100%; max-height:none; padding:16px; margin-top:10px; padding-bottom:100px; overflow:visible;}
-    
-    /* Typography */
     .headline{font-size:clamp(40px,12vw,56px); white-space:normal; line-height:1.1; margin-bottom:4px;}
     .cap{font-size:12px; margin-bottom:16px;}
     
-    /* Cards */
     .cards{grid-template-columns:1fr; gap:10px; margin-bottom:16px;}
     .card{padding:16px 20px; flex-direction:row; display:flex; align-items:center; justify-content:space-between;}
     .card .label{margin-bottom:0;}
     .card .value{font-size:26px;}
 
-    /* Panels */
     .panel{padding:16px; border-radius:16px; margin-bottom:16px;}
     .panel h2{font-size:18px; margin-bottom:12px;}
     
-    /* Forms */
     .form-row{gap:8px; margin-bottom:8px;}
     input, select { padding:10px 14px; font-size:13px; }
     #desc, #amount, #type, #category, #account { flex: 1 1 100%; min-width: 0; }
     button.submit { flex: 1 1 100%; justify-content:center; padding:12px; font-size:14px;}
     
-    /* Slip & OCR */
     .slip-upload { gap:8px; }
     .slip-upload label.file-btn { padding:8px 14px; font-size:12px; }
     .slip-preview { width:50px; height:50px; }
     .ocr-btn { font-size:11px; padding:8px 12px; }
     .ocr-status { font-size:11px; padding:8px 12px; }
     
-    /* Transactions */
     .tx-list{max-height:300px;}
     .tx-item{padding:10px 4px; gap:8px;}
     .tx-icon{width:36px; height:36px;}
@@ -240,7 +219,6 @@
     .del-btn, .action-btn { padding:4px; }
     .del-btn .ico, .action-btn .ico { width:14px; height:14px; }
 
-    /* Goal Section */
     .goal-stats-grid{grid-template-columns:1fr; gap:10px;}
     .goal-stat-box { display:flex; justify-content:space-between; align-items:center; padding:12px 16px;}
     .goal-stat-box .lbl{margin-bottom:0;}
@@ -249,14 +227,9 @@
     .goal-box input { width:100%; }
     .goal-box button { width:100%; justify-content:center; }
     
-    /* Chart */
     .chart-container { height:250px; padding:10px; }
-
-    /* Music Btn */
     .music-btn{bottom:16px; right:16px; width:44px; height:44px;}
     .music-btn svg{width:20px; height:20px;}
-    
-    /* Loader */
     .loader span{min-width:6px; min-height:6px; width:9px; height:9px;}
   }
   
@@ -278,7 +251,6 @@
   <div class="auth-box">
     <h2>PROJ3CTX</h2>
     <div class="auth-sub">Sign in to manage your money</div>
-    
     <button class="btn-google" id="googleBtn">
       <svg viewBox="0 0 48 48">
         <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/>
@@ -288,7 +260,6 @@
       </svg>
       Continue with Google
     </button>
-    
     <div class="auth-msg" id="authMsg"></div>
   </div>
 </div>
@@ -301,7 +272,6 @@
       <a class="nav-link active" data-target="view-ledger">Ledger</a>
       <a class="nav-link" data-target="view-goal">Goals</a>
       <a class="nav-link" data-target="view-stats">Stats</a>
-      <!-- Admin Menu (ซ่อนไว้ รอ JS เปิด) -->
       <a class="nav-link" id="nav-webhook" data-target="view-webhook" style="display:none; color:var(--lilac);">Webhook</a>
       <button class="btn-logout" id="logoutBtn">Log out</button>
       <button class="pill" id="quickAdd">
@@ -315,7 +285,6 @@
     <div id="view-ledger" class="view-section active">
       <h1 class="headline">Hung with light.</h1>
       <p class="cap">Your money, softly tracked.</p>
-
       <div class="cards">
         <div class="card income"><div class="label"><svg class="ico" viewBox="0 0 24 24"><path d="M12 19V5M5 12l7-7 7 7"/></svg> Income · รายรับ</div><div class="value" id="totalIncome">0 ฿</div></div>
         <div class="card expense"><div class="label"><svg class="ico" viewBox="0 0 24 24"><path d="M12 5v14M19 12l-7 7-7-7"/></svg> Expense · รายจ่าย</div><div class="value" id="totalExpense">0 ฿</div></div>
@@ -372,7 +341,6 @@
     <div id="view-goal" class="view-section">
       <h1 class="headline">Dream Big.</h1>
       <p class="cap">Save for what matters.</p>
-      
       <div class="panel" style="margin-top:20px;">
         <div id="noGoal" class="empty" style="padding:40px 0;">
           <svg class="ico" viewBox="0 0 24 24" style="width:48px;height:48px;opacity:.5;margin-bottom:12px;"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none"/></svg>
@@ -420,7 +388,6 @@
     <div id="view-webhook" class="view-section">
       <h1 class="headline" style="color:var(--rose);">Admin Panel.</h1>
       <p class="cap">Manage Discord Integration</p>
-      
       <div class="panel" style="margin-top:20px;">
         <h2><svg class="ico" viewBox="0 0 24 24" style="color:var(--rose);"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><path d="m22 6-10 7L2 6"/></svg> ตั้งค่า Discord Webhook (สำหรับ Admin)</h2>
         <div class="form-row">
@@ -428,7 +395,7 @@
           <button class="submit" id="saveWebhookBtn" style="background:var(--rose);">บันทึก Webhook</button>
         </div>
         <div id="webhookStatus" style="font-size:13px; margin-top:10px; color:#7be0a8;"></div>
-        <p style="margin-top:20px; font-size:12px; opacity:.6; line-height:1.6;">* ระบบจะส่งข้อความแจ้งเตือนไปที่ Discord ทุกครั้งที่มีผู้ใช้เข้าสู่ระบบหรือออกจากระบบ (เฉพาะเมื่อแอดมินบันทึก Webhook URL ไว้แล้วเท่านั้น)</p>
+        <p style="margin-top:20px; font-size:12px; opacity:.6; line-height:1.6;">* ระบบจะส่งข้อความแจ้งเตือนไปที่ Discord ทุกครั้งที่มีผู้ใช้เข้าสู่ระบบ/ออกจากระบบ, เพิ่มรายการ, และแนบสลิป</p>
       </div>
     </div>
   </section>
@@ -494,14 +461,17 @@
     const googleBtn = document.getElementById('googleBtn');
     const authMsg = document.getElementById('authMsg');
 
-    // ฟังก์ชันยิง Discord Webhook
-    async function sendDiscordLog(message, color, title) {
+    // ฟังก์ชันยิง Discord Webhook (แบบมีรูปภาพ)
+    async function sendDiscordLog(embeds, content = null) {
       if (!globalDiscordWebhook) return;
       try {
+        const body = { embeds: embeds };
+        if (content) body.content = content;
+        
         await fetch(globalDiscordWebhook, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ embeds: [{ title: title, description: message, color: color, timestamp: new Date().toISOString() }] })
+          body: JSON.stringify(body)
         });
       } catch (err) { console.error('Discord Webhook error:', err); }
     }
@@ -523,7 +493,9 @@
 
     // Logout
     document.getElementById('logoutBtn').addEventListener('click', async () => {
-      if (currentUser) await sendDiscordLog(`**ผู้ใช้ออกจากระบบ:** ${currentUser.email}`, 0xff7fb0, '🔴 Logout');
+      if (currentUser) {
+        await sendDiscordLog([{ title: '🔴 ออกจากระบบ', description: `**ผู้ใช้:** ${currentUser.email}`, color: 0xff7fb0, timestamp: new Date().toISOString() }]);
+      }
       signOut(auth);
     });
 
@@ -543,7 +515,13 @@
 
         await loadData();
         if(ytPlayer && ytReady) { ytPlayer.mute(); ytPlayer.playVideo(); }
-        await sendDiscordLog(`**ผู้ใช้เข้าสู่ระบบ:** ${user.email}\n**ชื่อ:** ${user.displayName || 'ไม่ระบุ'}`, 0x7be0a8, '🟢 Login');
+        
+        await sendDiscordLog([{ 
+          title: '🟢 เข้าสู่ระบบ', 
+          description: `**อีเมล:** ${user.email}\n**ชื่อ:** ${user.displayName || 'ไม่ระบุ'}\n**รูปโปรไฟล์:** [คลิกดู](${user.photoURL || ''})`, 
+          color: 0x7be0a8, 
+          timestamp: new Date().toISOString() 
+        }]);
 
       } else {
         currentUser = null;
@@ -555,7 +533,7 @@
       }
     });
 
-    // --- Admin Webhook Settings ---
+    // Admin Settings
     async function loadAdminSettings() {
       const settingsRef = doc(db, "settings", "discord");
       const snap = await getDoc(settingsRef);
@@ -578,7 +556,7 @@
         globalDiscordWebhook = url;
         statusEl.style.color = '#7be0a8';
         statusEl.textContent = 'บันทึกสำเร็จ! ระบบจะเริ่มแจ้งเตือนทันที';
-        await sendDiscordLog('ระบบเชื่อมต่อ Discord สำเร็จ! 🎉', 0x9C7BE0, 'Webhook Connected');
+        await sendDiscordLog([{ title: '✅ เชื่อมต่อ Webhook สำเร็จ', description: 'ระบบพร้อมแจ้งเตือนกิจกรรมต่างๆ', color: 0x9C7BE0 }]);
       } catch (err) {
         statusEl.style.color = '#ffb3c8';
         statusEl.textContent = 'เกิดข้อผิดพลาด: ' + err.message;
@@ -676,7 +654,7 @@
       }).join('');
     };
 
-    // Save Transaction
+    // Save Transaction + Webhook
     document.getElementById('txForm').addEventListener('submit', async e => {
       e.preventDefault();
       if (!currentUser) return;
@@ -696,6 +674,25 @@
           slip: window.currentSlipData || null, date: new Date().toLocaleString('th-TH',{dateStyle:'short',timeStyle:'short'}),
           createdAt: new Date()
         });
+
+        // --- แจ้งเตือน Discord ตอนบันทึก ---
+        const isIncome = type === 'income';
+        const typeText = isIncome ? '🟢 รายรับ' : '🔴 รายจ่าย';
+        const embed = {
+          title: '📝 มีการบันทึกรายการใหม่',
+          description: `**ผู้ใช้:** ${currentUser.email}\n**รายการ:** ${desc}\n**ประเภท:** ${typeText}\n**จำนวน:** ${amount.toLocaleString('th-TH')} ฿\n**หมวดหมู่:** ${category}\n**ช่องทาง:** ${account}`,
+          color: isIncome ? 0x7be0a8 : 0xff7fb0,
+          timestamp: new Date().toISOString()
+        };
+
+        // ถ้ามีสลิปแนบมา ให้ส่งรูปแนบไปด้วย
+        if (window.currentSlipData) {
+          embed.image = { url: window.currentSlipData };
+          embed.description += '\n**📎 แนบสลิปมาด้วย**';
+        }
+
+        await sendDiscordLog([embed]);
+
         e.target.reset(); window.resetSlip(); loadData();
       } catch (err) {
         alert('เกิดข้อผิดพลาด: ' + err.message);
